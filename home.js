@@ -59,6 +59,7 @@ grid.addEventListener('click',event=>{
   document.querySelector('#vehicle-brand').textContent=vehicle.label;
   document.querySelector('#vehicle-description').textContent=vehicle.description;
   document.querySelector('#vehicle-options').replaceChildren(...vehicle.options.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
+  const rf=dialog.querySelector('[data-request-form]');if(rf&&window.buildRequestForm){rf.dataset.model=vehicle.name;window.buildRequestForm(rf);}
   const specBox=document.querySelector('#vehicle-specs');if(specBox){specBox.innerHTML=vehicle.specs?`<h3>Технічні характеристики</h3><dl class="spec-table">${specRows(vehicle.specs)}</dl><p class="spec-source">Базові дані: <a href="${esc(vehicle.source[1])}" target="_blank" rel="noopener">${esc(vehicle.source[0])}</a>. Конкретна комплектація може відрізнятися.</p>`:'';}
   const photo=document.querySelector('#vehicle-image');photo.src=`assets/${vehicle.image}`;photo.alt=vehicle.name;
   document.querySelector('#vehicle-email').href='mailto:imax1avto@gmail.com?subject='+encodeURIComponent('Запит щодо '+vehicle.name)+'&body='+encodeURIComponent('Добрий день!\nЦікавить '+vehicle.name+'. Прошу уточнити комплектацію, вартість і можливість постачання.\n\nМій контактний номер: ');
