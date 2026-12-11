@@ -10,6 +10,7 @@
     const title=box.dataset.title||'Запит ціни';
     const lead=box.dataset.lead||'Залиште номер — менеджер передзвонить і назве ціну та терміни.';
     const modelLabel=box.dataset.modelLabel||'Модель або завдання';
+    const ph=(box.dataset.placeholder||'Наприклад, ISUZU NQR90 з фургоном').replace(/"/g,'&quot;');
     box.classList.add('request-form');
     box.innerHTML=`<form novalidate>
       <h3>${title}</h3><p class="rf-lead">${lead}</p>
@@ -17,7 +18,7 @@
         <label for="${id}-name">Ім’я<input id="${id}-name" name="name" autocomplete="name" placeholder="Як до вас звертатися" required></label>
         <label for="${id}-phone">Телефон<input id="${id}-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+380 __ ___ __ __" required></label>
       </div>
-      <label for="${id}-model">${modelLabel}<input id="${id}-model" name="model" value="${model.replace(/"/g,'&quot;')}" placeholder="Наприклад, ISUZU NQR90 з фургоном"></label>
+      <label for="${id}-model">${modelLabel}<input id="${id}-model" name="model" value="${model.replace(/"/g,'&quot;')}" placeholder="${ph}"></label>
       <label for="${id}-msg"><span>Коментар <em>(необов’язково)</em></span><textarea id="${id}-msg" name="message" rows="2" placeholder="Кузов, кількість, бажані терміни"></textarea></label>
       <input type="text" name="_honey" class="rf-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="button dark" type="submit">Надіслати запит</button>

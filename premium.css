@@ -268,3 +268,18 @@ dialog{width:min(940px,calc(100% - 40px));max-height:calc(100dvh - 40px);padding
 .contact-request{align-self:stretch}
 @media (max-width:760px){.contact-list>div{grid-template-columns:96px 1fr;gap:12px}.contact-list .cl-phone{font-size:21px}.contact-list{margin-top:0}}
 .contact-list dd{min-width:0;overflow-wrap:break-word}@media (max-width:760px){.contact-list dd{font-size:14px}.contact-list>div{grid-template-columns:88px 1fr}}
+/* 404 */
+.notfound{max-width:720px;padding-block:80px 40px}
+.notfound h1{font-size:clamp(40px,5vw,64px);margin:10px 0 18px}
+.notfound>p{color:var(--muted);font-size:16px;line-height:1.7}
+.notfound-links{display:flex;gap:14px;flex-wrap:wrap;margin:28px 0 8px}
+.notfound-links .button{margin-top:0}
+/* Сторінки послуг: заклик + форма в одному блоці */
+.route-contact--form{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;padding-block:56px}
+.route-contact--form .rc-intro h2{margin-bottom:12px}
+.route-contact--form .rc-intro>p{color:var(--muted)}
+.rc-phone{display:inline-block;margin-top:28px;font:500 32px/1.2 var(--head);color:var(--navy)}
+.rc-phone:hover{color:var(--accent)}
+.rc-hours{margin-top:6px;font-size:14px}
+@media (max-width:1000px){.route-contact--form{grid-template-columns:1fr;gap:28px;padding-block:36px}.rc-phone{font-size:26px}}
+.notfound-links .button.dark{background:var(--navy);color:#fff}
