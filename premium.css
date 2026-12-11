@@ -200,3 +200,18 @@ dialog{width:min(940px,calc(100% - 40px));max-height:calc(100dvh - 40px);padding
 .contact-map p{margin-top:12px;font-size:13px;color:var(--muted)}
 .footer-map-link{display:block}
 @media (max-width:760px){.contact-map{margin-top:32px}.contact-map iframe{height:280px}}
+/* Характеристики моделей (11.12.2026) */
+.product-specs{margin:0 0 18px;border-top:1px solid var(--line);font-size:13px}
+.product-specs>div,.spec-table>div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line)}
+.product-specs dt,.spec-table dt{color:var(--muted)}
+.product-specs dd,.spec-table dd{margin:0;text-align:right;font-weight:600}
+.product-specs .price-row dd,.spec-table .price-row dd{color:var(--accent)}
+.detail-specs h2{margin-bottom:14px}
+.spec-table{max-width:720px;border-top:1px solid var(--line);font-size:15px}
+.spec-table>div{padding:11px 0}
+.spec-source{margin-top:12px;font-size:12px;color:var(--muted)}
+.spec-source a{text-decoration:underline;text-underline-offset:3px}
+.vehicle-specs h3{font-size:16px;margin:22px 0 8px}
+.vehicle-specs .spec-table{font-size:13px}
+.vehicle-specs .spec-table>div{padding:7px 0}
+@media (max-width:760px){.spec-table{font-size:14px}.product-specs>div,.spec-table>div{gap:12px}}
