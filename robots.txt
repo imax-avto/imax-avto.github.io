@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dbxpower.github.io/imax-auto/sitemap.xml
