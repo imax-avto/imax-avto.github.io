@@ -6,3 +6,24 @@ const active = model ? 'tekhnika.html' : page === 'pereobladnannia.html' ? 'remo
 nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAttribute('aria-current','page')});})();
 // Keep previously shared one-page bookmarks useful.
 (()=>{const file=location.pathname.split('/').pop();if(file&&file!=='index.html')return;const target={'#catalog':'tekhnika.html','#production':'vyrobnytstvo-kuzoviv.html','#service':'remont-avtobusiv.html','#location':'index.html#contacts'}[location.hash];if(target)location.replace(target)})();
+
+// On touchscreens, reveal each result once without intercepting the link.
+(() => {
+  const previews = document.querySelectorAll('.work-preview');
+  if (!previews.length || !('IntersectionObserver' in window) ||
+      !matchMedia('(hover: none) and (prefers-reduced-motion: no-preference)').matches) return;
+  const threshold = .5;
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, intersectionRatio} of entries) {
+      if (intersectionRatio < threshold) continue;
+      observer.unobserve(target);
+      Promise.all([...target.querySelectorAll('img')].map(img => img.decode()))
+        .then(() => target.classList.replace('is-waiting', 'is-revealed'))
+        .catch(() => target.classList.remove('is-waiting'));
+    }
+  }, {threshold});
+  previews.forEach(preview => {
+    preview.classList.add('is-waiting');
+    observer.observe(preview);
+  });
+})();
