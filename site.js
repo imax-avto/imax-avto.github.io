@@ -7,23 +7,151 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
 // Keep previously shared one-page bookmarks useful.
 (()=>{const file=location.pathname.split('/').pop();if(file&&file!=='index.html')return;const target={'#catalog':'tekhnika.html','#production':'vyrobnytstvo-kuzoviv.html','#service':'remont-avtobusiv.html','#location':'index.html#contacts'}[location.hash];if(target)location.replace(target)})();
 
-// On touchscreens, reveal each result once without intercepting the link.
+// Home page previews. Each card remains a direct link to its section.
 (() => {
-  const previews = document.querySelectorAll('.work-preview');
-  if (!previews.length || !('IntersectionObserver' in window) ||
-      !matchMedia('(hover: none) and (prefers-reduced-motion: no-preference)').matches) return;
-  const threshold = .5;
-  const observer = new IntersectionObserver(entries => {
-    for (const {target, intersectionRatio} of entries) {
-      if (intersectionRatio < threshold) continue;
-      observer.unobserve(target);
-      Promise.all([...target.querySelectorAll('img')].map(img => img.decode()))
-        .then(() => target.classList.replace('is-waiting', 'is-revealed'))
-        .catch(() => target.classList.remove('is-waiting'));
+  const home = document.querySelector('.home-routes');
+  if (!home) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const touch = matchMedia('(hover: none)');
+
+  function preview(element, play, stop) {
+    const card = element.closest('.route-card');
+    let ready;
+    let token = 0;
+    const start = async () => {
+      if (reduce.matches) return;
+      const request = ++token;
+      ready ??= Promise.all([...element.querySelectorAll('img')].map(img => {
+        img.loading = 'eager';
+        return img.decode();
+      }));
+      try { await ready; } catch { ready = null; return; }
+      if (request === token && !reduce.matches) play();
+    };
+    const cancel = () => { token++; stop(); };
+    card.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') start();
+    });
+    card.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse') cancel();
+    });
+    const link = card.querySelector('a') || card;
+    link.addEventListener('focus', () => { if (link.matches(':focus-visible')) start(); });
+    link.addEventListener('blur', cancel);
+    reduce.addEventListener('change', cancel);
+    if (!touch.matches || !('IntersectionObserver' in window)) return;
+    // Trigger only when there is enough of the picture above the call bar.
+    let shown = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!shown && entry.intersectionRatio >= .55) {
+        shown = true;
+        start();
+      } else if (shown && !entry.isIntersecting) {
+        shown = false;
+        cancel();
+      }
+    }, {threshold: [0, .55], rootMargin: '-64px 0px -70px'});
+    observer.observe(element);
+  }
+
+  const track = home.querySelector('.model-track');
+  // The same first and last frame make the end of one pass seamless.
+  track.append(track.firstElementChild.cloneNode(true));
+  let reel;
+  preview(track.parentElement, () => {
+    if (reel?.playState === 'running') return;
+    const holds = [[0, .07], [.19, .40], [.52, .76], [.88, 1]];
+    const frames = holds.flatMap((times, index) => {
+      const transform = 'translateX(-' + index * 100 + '%)';
+      return times.map(offset => ({transform, offset, easing: 'cubic-bezier(.4,0,.2,1)'}));
+    });
+    reel = track.animate(frames, {duration: 4700});
+  }, () => reel?.cancel());
+
+  for (const photo of home.querySelectorAll('.work-preview')) {
+    const card = photo.closest('.work-route');
+    const grip = document.createElement('span');
+    grip.className = 'preview-handle';
+    grip.tabIndex = 0;
+    grip.setAttribute('role', 'slider');
+    grip.setAttribute('aria-label', card.querySelector('h3').textContent + ' — порівняти до і після');
+    photo.append(grip);
+    let position = 50;
+    let animation;
+    let manual = false;
+    function set(value) {
+      position = Math.min(100, Math.max(0, value));
+      photo.style.setProperty('--cut', position + '%');
+      photo.classList.toggle('hide-before', position < 19);
+      photo.classList.toggle('hide-after', position > 76);
+      grip.setAttribute('aria-valuenow', Math.round(position));
+      grip.setAttribute('aria-valuetext', 'До ' + Math.round(position) + '%, після ' + Math.round(100 - position) + '%');
     }
-  }, {threshold});
-  previews.forEach(preview => {
-    preview.classList.add('is-waiting');
-    observer.observe(preview);
-  });
+    set(50);
+
+    // Pause at each end, then leave both images visible. Manual input always wins.
+    function move(points) {
+      cancelAnimationFrame(animation);
+      if (manual) return;
+      if (reduce.matches) return set(50);
+      const start = performance.now();
+      const next = now => {
+        const elapsed = Math.max(0, now - start);
+        while (points.length > 1 && elapsed >= points[1][0]) points.shift();
+        const [[t, from], end] = points;
+        if (!end) return set(from);
+        if (from !== end[1]) {
+          const progress = (elapsed - t) / (end[0] - t);
+          set(from + (end[1] - from) * (1 - Math.cos(Math.PI * progress)) / 2);
+        } else if (position !== from) set(from);
+        animation = requestAnimationFrame(next);
+      };
+      animation = requestAnimationFrame(next);
+    }
+    preview(photo, () => move(touch.matches
+      ? [[0, position], [400, 50], [1200, 100], [2000, 100], [3450, 0], [4250, 0], [4950, 50]]
+      : [[0, position], [950, 0]]),
+      () => move([[0, position], [500, 50]]));
+
+    const takeControl = () => {
+      manual = true;
+      cancelAnimationFrame(animation);
+    };
+    grip.addEventListener('focus', takeControl);
+    grip.addEventListener('keydown', event => {
+      const values = {ArrowLeft: position - 5, ArrowDown: position - 5, ArrowRight: position + 5,
+        ArrowUp: position + 5, Home: 0, End: 100, Escape: 50};
+      if (!Object.hasOwn(values, event.key)) return;
+      event.preventDefault();
+      takeControl();
+      set(values[event.key]);
+    });
+
+    // Preserve vertical scrolling and ordinary taps, capture horizontal swipes only.
+    let drag;
+    card.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      const rect = photo.getBoundingClientRect();
+      if (e.clientY < rect.top || e.clientY > rect.bottom) return;
+      if (e.target === grip) takeControl();
+      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, rect, active:false};
+    });
+    card.addEventListener('pointermove', e => {
+      if (drag?.id !== e.pointerId) return;
+      if (!drag.active) {
+        const dx = Math.abs(e.clientX - drag.x);
+        const dy = Math.abs(e.clientY - drag.y);
+        if (dy > dx && dy > 6) { drag = null; return; }
+        if (dx < 6) return;
+        takeControl();
+        drag.active = true;
+        card.setPointerCapture(e.pointerId);
+      }
+      set(100 * (e.clientX - drag.rect.left) / drag.rect.width);
+    });
+    const finish = e => { if (drag?.id === e.pointerId) drag = null; };
+    card.addEventListener('pointerup', finish);
+    card.addEventListener('pointercancel', finish);
+    card.addEventListener('dragstart', e => e.preventDefault());
+  }
 })();
