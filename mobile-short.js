@@ -11,7 +11,7 @@ function disclosure(elements,label,id){
 }
 disclosure([...document.querySelectorAll('.build-process,.production-example')],'Як виготовляємо кузови · приклад роботи','production-more');
 disclosure([...document.querySelectorAll('.service-list')],'Що входить у ремонт і переобладнання','service-more');
-disclosure([...document.querySelectorAll('.restoration-case')],'Ремонт у деталях · до та після','repair-more');
+disclosure([...document.querySelectorAll('.restoration-case')],'Етапи ремонту','repair-more');
 disclosure([...document.querySelectorAll('#location>.wrap')],'Показати на мапі','location-more');
 const grid=document.querySelector('#products');if(!grid)return;
 const more=document.createElement('button');more.type='button';more.className='mobile-catalog-more';more.setAttribute('aria-controls','products');more.setAttribute('aria-expanded','false');grid.after(more);let expanded=false;
