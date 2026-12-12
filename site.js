@@ -14,17 +14,33 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const touch = matchMedia('(hover: none)');
 
-  function preview(element, play, stop) {
+  const header = document.querySelector('.header');
+  const callBar = document.querySelector('.mobile-contact');
+
+  // Count only the part of a photo visible between the fixed bars.
+  function visibleShare(element) {
+    const {top, bottom, height} = element.getBoundingClientRect();
+    const start = Math.max(0, header.getBoundingClientRect().bottom);
+    const end = innerHeight - (callBar?.offsetHeight || 0);
+    const available = Math.min(height, end - start);
+    return available > 0 ? Math.max(0, Math.min(bottom, end) - Math.max(top, start)) / available : 0;
+  }
+
+  function decodePhotos(element) {
+    return Promise.all([...element.querySelectorAll('img')].map(img => {
+      img.loading = 'eager';
+      return img.decode();
+    }));
+  }
+
+  function desktopPreview(element, play, stop) {
     const card = element.closest('.route-card');
     let ready;
     let token = 0;
     const start = async () => {
       if (reduce.matches) return;
       const request = ++token;
-      ready ??= Promise.all([...element.querySelectorAll('img')].map(img => {
-        img.loading = 'eager';
-        return img.decode();
-      }));
+      ready ??= decodePhotos(element);
       try { await ready; } catch { ready = null; return; }
       if (request === token && !reduce.matches) play();
     };
@@ -39,19 +55,50 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
     link.addEventListener('focus', () => { if (link.matches(':focus-visible')) start(); });
     link.addEventListener('blur', cancel);
     reduce.addEventListener('change', cancel);
-    if (!touch.matches || !('IntersectionObserver' in window)) return;
-    // Trigger only when there is enough of the picture above the call bar.
+  }
+
+  function mobileComparison(photo, play, reset) {
+    const listeners = new AbortController();
+    const options = {signal: listeners.signal, passive: true};
+    let timer;
+    let ready;
     let shown = false;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!shown && entry.intersectionRatio >= .55) {
-        shown = true;
-        start();
-      } else if (shown && !entry.isIntersecting) {
+    let revision = 0;
+    function cancel() {
+      clearTimeout(timer);
+      revision++;
+    }
+    async function settle() {
+      cancel();
+      const visible = visibleShare(photo);
+      if (reduce.matches || document.hidden || visible === 0) {
+        if (shown) reset();
         shown = false;
-        cancel();
+        return;
       }
-    }, {threshold: [0, .55], rootMargin: '-64px 0px -70px'});
-    observer.observe(element);
+      if (visible < .9 || shown) return;
+      const request = revision;
+      ready ??= decodePhotos(photo);
+      try { await ready; } catch { ready = null; return; }
+      if (revision !== request) return;
+      timer = setTimeout(() => {
+        if (visibleShare(photo) < .9) return;
+        shown = true;
+        play();
+      }, 2200);
+    }
+    window.addEventListener('scroll', () => {
+      cancel();
+      timer = setTimeout(settle, 150);
+    }, options);
+    window.addEventListener('resize', settle, options);
+    document.addEventListener('visibilitychange', settle, options);
+    reduce.addEventListener('change', settle, options);
+    settle();
+    return () => {
+      cancel();
+      listeners.abort();
+    };
   }
 
   const track = home.querySelector('.model-track');
@@ -63,7 +110,7 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
     mobileShowcase();
   } else {
     let reel;
-    preview(previewFrame, () => {
+    desktopPreview(previewFrame, () => {
       if (reel?.playState === 'running') return;
       const holds = [[0, .07], [.19, .40], [.52, .76], [.88, 1]];
       const frames = holds.flatMap((times, index) => {
@@ -77,8 +124,6 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
   function mobileShowcase() {
     const hold = 4000;
     const card = previewFrame.closest('.sales-route');
-    const header = document.querySelector('.header');
-    const callBar = document.querySelector('.mobile-contact');
     let index = 0;
     let manual = false;
     let drag;
@@ -135,24 +180,18 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
       clearTimeout(timer);
       if (manual || drag || document.hidden) return;
       if (reduce.matches) return show(0, true);
-      const {top, bottom, height} = previewFrame.getBoundingClientRect();
-      const start = Math.max(0, header.getBoundingClientRect().bottom);
-      const end = innerHeight - (callBar?.offsetHeight || 0);
-      const visible = Math.min(bottom, end) - Math.max(top, start);
-      if (visible <= 0) {
+      const visible = visibleShare(previewFrame);
+      if (!visible) {
         if (index) show(0, true);
         return;
       }
       if (!loaded && !loading) {
         loading = true;
-        Promise.all([...track.querySelectorAll('img')].map(img => {
-          img.loading = 'eager';
-          return img.decode();
-        })).then(() => { loaded = true; schedule(); }).catch(() => { loading = false; });
+        decodePhotos(track).then(() => { loaded = true; schedule(); }).catch(() => { loading = false; });
       }
       if (!loaded || index === total || sliding?.playState === 'running') return;
       // Give each model a full hold after scrolling stops. Run only one pass.
-      if (visible < .9 * Math.min(height, end - start)) return;
+      if (visible < .9) return;
       timer = setTimeout(() => show(index + 1), hold);
     }
 
@@ -261,13 +300,21 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
       };
       animation = requestAnimationFrame(next);
     }
-    preview(photo, () => move(touch.matches
-      ? [[0, position], [400, 50], [1200, 100], [2000, 100], [3450, 0], [4250, 0], [4950, 50]]
-      : [[0, position], [950, 0]]),
-      () => move([[0, position], [500, 50]]));
+    let stopWatching;
+    if (touch.matches) {
+      // Show the original and the result once, then leave the divider in the middle.
+      stopWatching = mobileComparison(photo,
+        () => move([[0, position], [1050, 100], [2350, 100], [4450, 0], [6150, 0], [7200, 50]]),
+        () => { cancelAnimationFrame(animation); set(50); });
+    } else {
+      desktopPreview(photo, () => move([[0, position], [950, 0]]),
+        () => move([[0, position], [500, 50]]));
+    }
 
     const takeControl = () => {
+      if (manual) return;
       manual = true;
+      stopWatching?.();
       cancelAnimationFrame(animation);
     };
     grip.addEventListener('focus', takeControl);
@@ -282,29 +329,36 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
 
     // Preserve vertical scrolling and ordinary taps, capture horizontal swipes only.
     let drag;
+    let swiped = false;
     card.addEventListener('pointerdown', e => {
       if (!e.isPrimary || e.button !== 0) return;
+      swiped = false;
       const rect = photo.getBoundingClientRect();
       if (e.clientY < rect.top || e.clientY > rect.bottom) return;
       if (e.target === grip) takeControl();
-      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, rect, active:false};
+      drag = {id: e.pointerId, x: e.clientX, y: e.clientY, rect};
     });
     card.addEventListener('pointermove', e => {
       if (drag?.id !== e.pointerId) return;
-      if (!drag.active) {
-        const dx = Math.abs(e.clientX - drag.x);
+      const dx = e.clientX - drag.x;
+      if (!swiped) {
         const dy = Math.abs(e.clientY - drag.y);
-        if (dy > dx && dy > 6) { drag = null; return; }
-        if (dx < 6) return;
+        if (Math.max(Math.abs(dx), dy) < 8) return;
+        if (Math.abs(dx) < dy * 1.25) { drag = null; return; }
         takeControl();
-        drag.active = true;
+        swiped = true;
+        // Keep mouse tracking absolute. A finger can grab the split from anywhere.
+        drag.start = e.pointerType === 'mouse' ? (drag.x - drag.rect.left) * 100 / drag.rect.width : position;
         card.setPointerCapture(e.pointerId);
       }
-      set(100 * (e.clientX - drag.rect.left) / drag.rect.width);
+      set(drag.start + dx * 100 / drag.rect.width);
     });
     const finish = e => { if (drag?.id === e.pointerId) drag = null; };
     card.addEventListener('pointerup', finish);
     card.addEventListener('pointercancel', finish);
+    card.querySelector('.route-link').addEventListener('click', e => {
+      if (swiped && e.detail) e.preventDefault();
+    });
     card.addEventListener('dragstart', e => e.preventDefault());
   }
 })();
