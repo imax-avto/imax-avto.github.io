@@ -589,3 +589,22 @@ dialog{width:min(940px,calc(100% - 40px));max-height:calc(100dvh - 40px);padding
 .other-model small{display:block;margin-bottom:4px;font:700 10px/1.3 var(--body,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 @media (max-width:760px){.other-grid{grid-template-columns:repeat(2,1fr);gap:10px}.other-model span{font-size:15px;padding:10px}}
 @media (max-width:760px){.contact-list dd a,.site-footer a,.text-link,.cl-route,.spec-source a,.intro a,.detail-related a{display:inline-flex;align-items:center;min-height:40px}.logo{display:inline-flex;align-items:center;min-height:44px}}
+/* Viber / Telegram (12.12.2026) */
+.messengers{display:flex;flex-wrap:wrap;gap:8px}
+.msg-link{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:14px;font-weight:700;text-decoration:none;transition:border-color .2s,color .2s}
+.msg-viber svg{color:#7360f2}.msg-telegram svg{color:#229ed9}
+.msg-link:hover{border-color:currentColor}.msg-viber:hover{color:#7360f2}.msg-telegram:hover{color:#229ed9}
+.footer-messengers{margin:6px 0 4px}
+.footer-messengers .msg-link{background:transparent;min-height:36px;padding:6px 12px}
+.rc-messengers{margin-top:14px}
+.rf-messengers{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.rf-messengers span{font-size:13px;color:var(--muted)}
+.contact-list .messengers{margin:2px 0}
+@media (max-width:700px){
+  .mobile-contact{display:flex!important;gap:8px;align-items:stretch}
+  .mobile-contact>a{flex:1}
+  .mobile-messengers{display:flex;gap:8px}
+  .mobile-messengers .msg-link{min-height:48px;width:48px;padding:0;justify-content:center;background:#ffffff14;border-color:#ffffff30;color:#fff}
+  .mobile-messengers .msg-link span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .mobile-messengers .msg-viber svg,.mobile-messengers .msg-telegram svg{color:#fff;width:22px;height:22px}
+}
