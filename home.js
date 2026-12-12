@@ -29,8 +29,8 @@ const compact=value=>normalize(value).replace(/ /g,'');
 const brandAliases={ISUZU:'ісузу исузу исудзу',ATAMAN:'атаман богдан',HYUNDAI:'хюндай хюндэ хендай хундай хьюндай',DAEWOO:'деу дэу дайву',AVANT:'авант'};
 const typeAliases={cargo:'вантажівка вантажівки вантажний грузовик грузовой шасі',bus:'автобус автобуси пасажирський',special:'спецтехніка навантажувач мінінавантажувач погрузчик'};
 const modelAliases={h350:'мікроавтобус микроавтобус',ataman:'маршрутка',a09216:'маршрутка',avant:'AVANT 600'};
-const haystack=v=>[v.name,v.brand,v.label,v.text,...v.options,modelAliases[v.id]||'',brandAliases[v.brand]||'',typeAliases[v.type]||''].join(' ');
-const matchesQuery=(v,query)=>{if(!query)return true;const text=normalize(haystack(v)),flat=compact(haystack(v));return query.split(' ').every(word=>text.includes(word)||flat.includes(word));};
+const haystack=v=>[v.name,v.brand,v.label,v.text,...v.options,...((v.specs||[]).flat()),...((v.key||[]).flat()),modelAliases[v.id]||'',brandAliases[v.brand]||'',typeAliases[v.type]||''].join(' ');
+const matchesQuery=(v,query)=>{if(!query)return true;const text=normalize(haystack(v)),flat=compact(haystack(v));const q=query.replace(/(\d) (?=\d)/g,'$1');const words=q.split(' ').filter(w=>w.length>1||q.length===1);const numText=text.replace(/(\d) (?=\d)/g,'$1');return flat.includes(q.replace(/ /g,''))||words.every(word=>numText.includes(word)||flat.includes(word));};
 const allButton=document.createElement('button');allButton.type='button';allButton.className='catalog-all-button';grid.after(allButton);allButton.addEventListener('click',()=>{showAll=!showAll;renderVehicles();if(!showAll)document.querySelector('#catalog').scrollIntoView({behavior:'instant'});});
 function renderVehicles(){
   const query=normalize(search.value);

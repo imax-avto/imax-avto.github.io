@@ -23,6 +23,7 @@
       <input type="text" name="_honey" class="rf-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="button dark" type="submit">Надіслати запит</button>
       <p class="rf-note">Відповімо в робочий час: Пн–Пт 09:00–20:00, Сб 09:00–18:00.</p>
+      <p class="rf-note">Ім’я та телефон використовуємо лише для відповіді на ваш запит і не передаємо стороннім.</p>
       <p id="${id}-status" class="rf-status" role="status" aria-live="polite"></p>
     </form>`;
     const form=box.querySelector('form');
