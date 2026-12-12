@@ -321,3 +321,135 @@ dialog{width:min(940px,calc(100% - 40px));max-height:calc(100dvh - 40px);padding
   .route-card:hover .repair-preview img + img { clip-path: inset(0); }
   .route-card:hover .repair-preview::after { left: -2px; }
 }
+
+/* Workshop examples and product pages */
+.service-direction:has(.direction-intro) { padding-bottom: 0; }
+.service-direction .direction-intro { margin-bottom: 0; }
+.service-options { padding-block: 16px 0; }
+.service-options .mobile-disclosure-content { padding-top: 12px; }
+.service-options .text-link { display: inline-block; margin-top: 12px; font-weight: 700; }
+.body-questions { margin: 20px 0; color: #253445; font-size: 15px; }
+.body-questions ul { margin-block: 8px 0; }
+.body-questions li::marker { color: var(--accent); }
+.production .body-slide-copy .button { margin-top: 0; }
+#catalog .product-title-row { min-height: 0; }
+#catalog .product-content > p { min-height: 0; margin: 10px 0 18px; max-width: none; }
+#catalog .product-specs { margin: auto 0 0; }
+.page-main { padding-top: 28px; }
+.page-main .detail-photo { padding: 0; }
+.detail-layout { align-items: center; }
+.detail-copy p:not(.eyebrow) { color: var(--muted); }
+.detail-layout .button { margin-top: 4px; }
+.detail-photo figcaption { padding: 0 16px 14px; }
+.model-info { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 40px; margin-top: 54px; }
+.model-info > section { margin: 0; max-width: none; min-width: 0; }
+.model-info .spec-table { max-width: none; }
+.model-info .spec-source { margin-bottom: 0; }
+.request-form :is(input, label, .rf-grid) { min-width: 0; }
+.model-options, .conversion-guide { margin: 44px 0 0; }
+.model-options h2, .conversion-guide h2 { font: 500 32px/1.2 var(--head); }
+.conversion-guide ol {
+  margin: 22px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  list-style: none;
+}
+.conversion-guide li { padding: 20px; background: #f2f4f6; color: #374858; }
+.model-options { display: flex; align-items: center; gap: 32px; justify-content: space-between; padding: 28px; background: #f2f4f6; }
+.model-options h2 { font-size: 26px; margin-bottom: 10px; }
+.model-options p { max-width: 64ch; font-size: 15px; color: #475969; }
+.model-options a { display: inline-flex; gap: 12px; align-items: center; min-height: 44px; font-size: 14px; font-weight: 800; color: #a31e28; flex: none; }
+.model-options a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.conversion-guide h3 { font-size: 24px; margin-bottom: 10px; color: #192735; }
+.detail-related { padding-top: 22px; border-top: 1px solid var(--line); }
+.detail-related a { text-decoration: none; font-size: 14px; font-weight: 700; }
+.detail-related a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 1000px) {
+  .model-info { gap: 24px; }
+  .model-info .rf-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 850px) {
+  .model-info { grid-template-columns: 1fr; margin-top: 32px; }
+  .conversion-guide ol { grid-template-columns: 1fr; gap: 8px; }
+  .model-options { flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; }
+  .model-options, .conversion-guide { margin-top: 28px; }
+  .detail-related { margin-top: 24px; padding-top: 12px; gap: 4px 20px; }
+}
+@media (max-width: 700px) {
+  .page-main { padding-top: 12px; padding-bottom: 32px; }
+  .breadcrumbs { font-size: 12px; }
+  .production .body-controls, .body-questions { display: none; }
+  .production .body-tabs { margin-bottom: 12px; }
+  .production .body-slide-copy .button { margin-top: 16px; }
+  .detail-layout { gap: 14px; }
+  .detail-layout .detail-copy { display: contents; }
+  .detail-layout .detail-photo { grid-row: 3; }
+  .detail-layout :is(h1, p) { margin: 0; }
+  .model-info .spec-table dd { max-width: 56%; }
+  .model-info .spec-table dt { overflow-wrap: anywhere; }
+  .model-info .spec-table > div { padding: 9px 0; }
+  .model-info .detail-request { padding: 18px; }
+  .detail-photo figcaption { padding: 0 14px 14px; }
+}
+
+/* Keep the selected vehicle in view while reading its specifications. */
+#vehicle-dialog[open] { display: block; width: min(1040px, calc(100% - 40px)); }
+#vehicle-dialog .dialog-close {
+  position: sticky;
+  top: 10px;
+  display: block;
+  z-index: 3;
+  margin: 10px 10px -54px auto;
+}
+.vehicle-layout { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+.vehicle-layout > div { min-width: 0; }
+#vehicle-dialog .dialog-photo { aspect-ratio: 3 / 2; height: auto; }
+#vehicle-dialog .dialog-photo img { width: 100%; height: 100%; padding: 0; object-fit: contain; }
+#vehicle-dialog .dialog-content { padding: 26px 30px; }
+#vehicle-dialog .dialog-content h2 { margin: 0; font-size: clamp(32px, 3vw, 40px); }
+#vehicle-dialog .dialog-content .eyebrow { margin: 0 0 10px; }
+#vehicle-dialog #vehicle-description { margin: 12px 0 18px; }
+.vehicle-details { padding: 24px 30px 28px; }
+.vehicle-details .vehicle-specs h3 { font: 500 26px/1.2 var(--head); padding-right: 42px; margin: 0 0 14px; }
+.vehicle-details .spec-table { font-size: 14px; }
+.vehicle-details .spec-table dd { max-width: 55%; }
+.vehicle-details .request-form { background: var(--paper); padding: 20px; }
+.vehicle-details details { margin: 10px 0 16px; font-size: 14px; }
+.vehicle-details summary { cursor: pointer; font-weight: 700; padding-block: 12px; }
+.vehicle-details ul { margin: 0; padding-left: 18px; }
+.vehicle-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+  color: #1b2b3b;
+  font-size: 14px;
+  font-weight: 700;
+}
+.vehicle-contact strong { font-size: 18px; white-space: nowrap; color: #ad202b; }
+.vehicle-contact:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 901px) and (min-height: 760px) {
+  .vehicle-summary { position: sticky; top: 0; }
+}
+@media (max-width: 960px) {
+  .vehicle-details .rf-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 800px) {
+  #vehicle-dialog[open] { width: min(540px, calc(100% - 20px)); }
+  .vehicle-layout { display: block; }
+  #vehicle-dialog .dialog-content, .vehicle-details { padding: 20px; }
+  .vehicle-details { padding-top: 0; }
+  .vehicle-details .spec-table { font-size: 13px; }
+  .vehicle-details .spec-table dt { overflow-wrap: anywhere; }
+  .vehicle-details .request-form { padding: 16px; }
+  .vehicle-details .vehicle-specs h3 { font-size: 22px; padding: 0; }
+}
+@media (max-width: 370px) {
+  .vehicle-contact strong { font-size: 16px; }
+  .vehicle-contact { font-size: 13px; gap: 4px; }
+}

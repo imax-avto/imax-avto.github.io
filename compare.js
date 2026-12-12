@@ -1,73 +1,100 @@
+'use strict';
+
 for (const block of document.querySelectorAll('.vehicle-comparison')) {
-  const view = block.querySelector('.compare-view');
-  const stage = view.querySelector('.compare-stage');
+  const stage = block.querySelector('.compare-stage');
   const slider = stage.querySelector('input');
-  const buttons = view.querySelectorAll('[data-split]');
-  const steps = [...block.querySelectorAll('.work-steps details')];
-  const frame = document.createElement('div');
-  frame.className = 'process-frame';
-  frame.setAttribute('aria-live', 'polite');
-  frame.hidden = true;
-  stage.after(frame);
+  const frame = stage.querySelector('.process-frame');
+  const back = block.querySelector('.compare-return');
+  const steps = [...block.querySelectorAll('.work-step')];
+  const caption = block.querySelector('.compare-caption p');
+  const title = block.querySelector('.compare-caption strong');
+  const overview = caption.textContent;
+  let current = -1; // -1 is the live comparison, followed by the five frames.
+  let selection = 0;
+  let requested = -1;
 
-  let activeStep = null;
-
-  function render() {
+  function renderSplit() {
     const value = Number(slider.value);
     stage.style.setProperty('--split', value + '%');
     slider.setAttribute('aria-valuetext', 'До робіт ' + value + '%, після ' + (100 - value) + '%');
-    for (const button of buttons) {
-      const selected = Number(button.dataset.split);
-      const pressed = selected === 50 ? value > 0 && value < 100 : value === selected;
-      button.setAttribute('aria-pressed', String(!activeStep && pressed));
-    }
   }
 
-  function compare(value) {
-    activeStep = null;
-    for (const step of steps) step.open = false;
-    frame.hidden = true;
-    stage.hidden = false;
+  function select(index) {
+    current = requested = index;
+    const step = steps[index];
+    frame.hidden = !step;
+    back.setAttribute('aria-pressed', String(!step));
+    stage.classList.toggle('is-process', !!step);
+    steps.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    title.textContent = step ? step.getAttribute('aria-label') : '';
+    caption.textContent = step ? step.dataset.caption : overview;
+    renderSplit();
+  }
+
+  function compare(value = 50) {
+    selection++;
     slider.value = value;
-    render();
+    select(-1);
   }
 
-  async function showStep(step) {
-    activeStep = step;
-    for (const other of steps) {
-      if (other !== step) other.open = false;
-    }
-    render();
-    const thumbnail = step.querySelector('img');
+  async function show(index) {
+    if (!steps[index]) return compare();
+    requested = index;
+    const token = ++selection;
+    const thumb = steps[index].querySelector('img');
     const photo = new Image();
-    photo.alt = thumbnail.dataset.description || thumbnail.alt;
-    photo.src = thumbnail.src;
+    photo.alt = thumb.dataset.description || thumb.alt;
+    photo.src = thumb.src;
     try {
       await photo.decode();
     } catch {
-      if (activeStep === step) compare(50);
+      if (token === selection) compare();
       return;
     }
-    // Ignore late loads after a different step or the slider was selected.
-    if (activeStep !== step || !step.open) return;
+    // Update the image and its description together, even after rapid taps.
+    if (token !== selection) return;
     frame.replaceChildren(photo);
-    stage.hidden = true;
-    frame.hidden = false;
-    const headerBottom = document.querySelector('.header').getBoundingClientRect().bottom;
-    if (view.getBoundingClientRect().top < headerBottom && matchMedia('(max-width: 850px)').matches) {
-      view.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    select(index);
+    keepInView();
+  }
+
+  function keepInView() {
+    const mobile = matchMedia('(max-width: 850px)').matches;
+    const start = mobile ? block.querySelector('.compare-toolbar') : stage;
+    const top = start.getBoundingClientRect().top;
+    const header = document.querySelector('.header').getBoundingClientRect().bottom;
+    const footer = document.querySelector('.mobile-contact');
+    const bottom = footer?.offsetHeight ? footer.getBoundingClientRect().top : innerHeight;
+    const overflow = block.querySelector('.compare-caption').getBoundingClientRect().bottom - bottom + 12;
+    const available = top - header - 10;
+    const shift = Math.min(available, Math.max(0, overflow));
+    if (Math.abs(shift) > 1) {
+      window.scrollBy({top: shift, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
     }
   }
 
-  for (const step of steps) {
-    step.addEventListener('toggle', () => {
-      if (step.open) showStep(step);
-      else if (step === activeStep && !steps.some(other => other.open)) compare(50);
+  steps.forEach((step, index) => step.addEventListener('click', () => show(index)));
+  for (const arrow of block.querySelectorAll('[data-move]')) {
+    arrow.addEventListener('click', () => {
+      const delta = Number(arrow.dataset.move);
+      show(requested === -1 && delta < 0 ? steps.length - 1 : requested + delta);
     });
   }
-  for (const button of buttons) {
-    button.addEventListener('click', () => compare(button.dataset.split));
+  function reset() {
+    compare();
+    slider.focus({preventScroll: true});
   }
-  slider.addEventListener('input', render);
-  render();
+  back.addEventListener('click', reset);
+  block.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && current !== -1) reset();
+  });
+  // The native range remains above every photo, so dragging always compares.
+  slider.addEventListener('input', () => {
+    if (requested !== -1 || current !== -1) compare(slider.value);
+    else renderSplit();
+  });
+  slider.addEventListener('click', () => {
+    if (current !== -1) compare();
+  });
+  renderSplit();
 }
