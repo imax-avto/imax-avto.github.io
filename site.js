@@ -76,47 +76,73 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
 
   function mobileShowcase() {
     const hold = 4000;
-    const transition = 900;
-    const control = previewFrame.querySelector('.model-toggle');
+    const card = previewFrame.closest('.sales-route');
     const header = document.querySelector('.header');
     const callBar = document.querySelector('.mobile-contact');
     let index = 0;
-    let paused = false;
+    let manual = false;
+    let drag;
+    let swiped = false;
     let timer;
     let sliding;
     let loading = false;
     let loaded = false;
 
-    function reset() {
-      sliding?.cancel();
-      index = 0;
-      track.style.transform = '';
-      control.hidden = true;
+    const pages = document.createElement('span');
+    pages.className = 'model-pages';
+    pages.setAttribute('role', 'group');
+    pages.setAttribute('aria-label', 'Фото техніки');
+    for (let i = 0; i < total; i++) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Показати ' + track.children[i].textContent.trim());
+      button.setAttribute('aria-pressed', String(i === 0));
+      button.addEventListener('click', () => {
+        manual = true;
+        show(i);
+      });
+      pages.append(button);
+    }
+    card.querySelector('.eyebrow').append(pages);
+
+    const translate = n => 'translateX(' + (-100 * n) + '%)';
+    // Read the actual frame so a swipe can take over a transition mid-flight.
+    function position() {
+      const box = track.getBoundingClientRect();
+      return (previewFrame.getBoundingClientRect().left - box.left) / box.width;
     }
 
-    function advance() {
-      const from = track.style.transform || 'translateX(0%)';
-      index++;
-      const to = 'translateX(-' + index * 100 + '%)';
-      track.style.transform = to;
-      sliding = track.animate([{transform: from}, {transform: to}], {
-        duration: transition, easing: 'cubic-bezier(.42,0,.25,1)'
+    function show(next, instant = false) {
+      clearTimeout(timer);
+      let from = position();
+      sliding?.cancel();
+      index = next;
+      const selected = index % total;
+      [...pages.children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === selected)));
+      // The copy of the first photo at the end lets us wrap in either direction.
+      let to = selected;
+      if (selected === 0 && from > total / 2) to = total;
+      if (selected === total - 1 && from < .001) from = total;
+      track.style.transform = translate(selected);
+      if (instant || reduce.matches || Math.abs(from - to) < .001) return;
+      sliding = track.animate([{transform: translate(from)}, {transform: translate(to)}], {
+        duration: manual ? 280 : 800, easing: 'cubic-bezier(.32,0,.2,1)'
       });
-      sliding.onfinish = () => {
-        if (index === total) control.hidden = true;
-        else schedule();
-      };
+      sliding.onfinish = schedule;
     }
 
     function schedule() {
       clearTimeout(timer);
-      if (reduce.matches) return reset();
-      if (document.hidden || paused) return;
+      if (manual || drag || document.hidden) return;
+      if (reduce.matches) return show(0, true);
       const {top, bottom, height} = previewFrame.getBoundingClientRect();
       const start = Math.max(0, header.getBoundingClientRect().bottom);
       const end = innerHeight - (callBar?.offsetHeight || 0);
       const visible = Math.min(bottom, end) - Math.max(top, start);
-      if (visible <= 0) return reset();
+      if (visible <= 0) {
+        if (index) show(0, true);
+        return;
+      }
       if (!loaded && !loading) {
         loading = true;
         Promise.all([...track.querySelectorAll('img')].map(img => {
@@ -125,19 +151,66 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
         })).then(() => { loaded = true; schedule(); }).catch(() => { loading = false; });
       }
       if (!loaded || index === total || sliding?.playState === 'running') return;
-      // A landscape phone may be shorter than the photo. Use the available space.
-      if (visible < .95 * Math.min(height, end - start)) return;
-      control.hidden = false;
-      timer = setTimeout(advance, hold);
+      // Give each model a full hold after scrolling stops. Run only one pass.
+      if (visible < .9 * Math.min(height, end - start)) return;
+      timer = setTimeout(() => show(index + 1), hold);
     }
 
-    control.addEventListener('click', () => {
-      paused = !paused;
-      control.setAttribute('aria-label', paused ? 'Продовжити показ техніки' : 'Призупинити показ техніки');
-      control.classList.toggle('is-paused', paused);
-      schedule();
+    // The catalog link covers the whole card. Only claim horizontal photo drags.
+    card.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      swiped = false;
+      const rect = previewFrame.getBoundingClientRect();
+      if (e.clientY < rect.top || e.clientY > rect.bottom) return;
+      clearTimeout(timer);
+      drag = {id: e.pointerId, x: e.clientX, y: e.clientY, width: rect.width};
     });
-    // Count a full hold only after the last scroll, with the photo in view.
+    card.addEventListener('pointermove', e => {
+      if (drag?.id !== e.pointerId) return;
+      const dx = drag.x - e.clientX;
+      if (!drag.active) {
+        const dy = Math.abs(e.clientY - drag.y);
+        if (Math.max(Math.abs(dx), dy) < 8) return;
+        if (Math.abs(dx) < dy * 1.25) {
+          drag = null;
+          schedule();
+          return;
+        }
+        drag.active = true;
+        swiped = true;
+        drag.start = position();
+        drag.auto = !manual && sliding?.playState === 'running';
+        manual = true;
+        sliding?.cancel();
+        card.setPointerCapture(e.pointerId);
+      }
+      const offset = Math.max(-1, Math.min(1, dx / drag.width));
+      let value = drag.start + offset;
+      // If the user catches an automatic change, stay between those two photos.
+      if (drag.auto) value = Math.max(index - 1, Math.min(index, value));
+      track.style.transform = translate((value + total) % total);
+    });
+    function release(e) {
+      if (drag?.id !== e.pointerId) return;
+      const gesture = drag;
+      drag = null;
+      if (!gesture.active) return schedule();
+      const dx = gesture.x - e.clientX;
+      const commit = e.type === 'pointerup' && Math.abs(dx) > Math.min(44, gesture.width * .14);
+      let target = Math.round(gesture.start);
+      if (commit) {
+        if (gesture.auto) target = dx > 0 ? index : index - 1;
+        else target += Math.sign(dx);
+      }
+      show((target + total) % total);
+    }
+    card.addEventListener('pointerup', release);
+    card.addEventListener('pointercancel', release);
+    // Some touch browsers still synthesize a click after a short swipe.
+    card.querySelector('.route-link').addEventListener('click', e => {
+      if (swiped && e.detail) e.preventDefault();
+    });
+    card.addEventListener('dragstart', e => e.preventDefault());
     window.addEventListener('scroll', () => {
       clearTimeout(timer);
       timer = setTimeout(schedule, 150);

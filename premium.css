@@ -317,32 +317,40 @@ dialog{width:min(940px,calc(100% - 40px));max-height:calc(100dvh - 40px);padding
   font: 700 11px/1.25 Manrope, sans-serif;
 }
 .model-track > span > span { position: absolute; left: 12px; bottom: 10px; }
-.model-toggle:not([hidden]) {
-  position: absolute;
-  z-index: 1;
-  right: 4px;
-  bottom: 0;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  background: transparent;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
+@media (hover: none) {
+  .sales-route { touch-action: pan-y pinch-zoom; }
+  .sales-route .eyebrow { display: flex; align-items: center; justify-content: space-between; }
+  .model-pages {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    margin: -12px -6px -12px 0;
+  }
+  .model-pages button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 40px;
+    background: none;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .model-pages button::after {
+    content: "";
+    width: 20px;
+    height: 4px;
+    background: #d2dae1;
+    transition: background-color .25s;
+  }
+  .model-pages button[aria-pressed="true"]::after { background: #c62832; }
+  .model-pages button:focus-visible { outline: 2px solid #172533; outline-offset: -3px; }
 }
-.model-toggle::before, .model-toggle::after { content: ""; grid-area: 1 / 1; }
-.model-toggle::before { width: 30px; height: 30px; border-radius: 50%; background: #172533e8; }
-.model-toggle::after { width: 10px; height: 12px; border-inline: 3px solid white; box-sizing: border-box; }
-.model-toggle.is-paused::after {
-  width: 0;
-  height: 0;
-  margin-left: 2px;
-  border: solid transparent;
-  border-width: 6px 0 6px 10px;
-  border-left-color: white;
+@media (min-width: 701px) and (max-width: 760px) {
+  .model-pages button { width: 25px; }
+  .model-pages button::after { width: 16px; }
 }
-.model-toggle:focus-visible { outline: 2px solid white; outline-offset: -6px; border-radius: 50%; }
 .route-card { position: relative; }
 .route-card .route-link::after { content: ""; position: absolute; inset: 0; }
 .route-card .route-link:focus-visible::after { outline: 2px solid #c62832; outline-offset: 3px; }
