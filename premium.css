@@ -317,9 +317,35 @@ dialog{width:min(940px,calc(100% - 40px));max-height:calc(100dvh - 40px);padding
   font: 700 11px/1.25 Manrope, sans-serif;
 }
 .model-track > span > span { position: absolute; left: 12px; bottom: 10px; }
-.work-route { position: relative; }
-.work-route .route-link::after { content: ""; position: absolute; inset: 0; }
-.work-route .route-link:focus-visible::after { outline: 2px solid #c62832; outline-offset: 3px; }
+.model-toggle:not([hidden]) {
+  position: absolute;
+  z-index: 1;
+  right: 4px;
+  bottom: 0;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.model-toggle::before, .model-toggle::after { content: ""; grid-area: 1 / 1; }
+.model-toggle::before { width: 30px; height: 30px; border-radius: 50%; background: #172533e8; }
+.model-toggle::after { width: 10px; height: 12px; border-inline: 3px solid white; box-sizing: border-box; }
+.model-toggle.is-paused::after {
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border: solid transparent;
+  border-width: 6px 0 6px 10px;
+  border-left-color: white;
+}
+.model-toggle:focus-visible { outline: 2px solid white; outline-offset: -6px; border-radius: 50%; }
+.route-card { position: relative; }
+.route-card .route-link::after { content: ""; position: absolute; inset: 0; }
+.route-card .route-link:focus-visible::after { outline: 2px solid #c62832; outline-offset: 3px; }
 .work-preview { --cut: 50%; user-select: none; }
 .work-preview img + img {
   position: absolute;

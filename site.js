@@ -55,18 +55,98 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
   }
 
   const track = home.querySelector('.model-track');
-  // The same first and last frame make the end of one pass seamless.
+  const previewFrame = track.parentElement;
+  const total = track.childElementCount;
+  // Return to the initial picture without sliding backwards through the set.
   track.append(track.firstElementChild.cloneNode(true));
-  let reel;
-  preview(track.parentElement, () => {
-    if (reel?.playState === 'running') return;
-    const holds = [[0, .07], [.19, .40], [.52, .76], [.88, 1]];
-    const frames = holds.flatMap((times, index) => {
-      const transform = 'translateX(-' + index * 100 + '%)';
-      return times.map(offset => ({transform, offset, easing: 'cubic-bezier(.4,0,.2,1)'}));
+  if (touch.matches) {
+    mobileShowcase();
+  } else {
+    let reel;
+    preview(previewFrame, () => {
+      if (reel?.playState === 'running') return;
+      const holds = [[0, .07], [.19, .40], [.52, .76], [.88, 1]];
+      const frames = holds.flatMap((times, index) => {
+        const transform = 'translateX(-' + index * 100 + '%)';
+        return times.map(offset => ({transform, offset, easing: 'cubic-bezier(.4,0,.2,1)'}));
+      });
+      reel = track.animate(frames, {duration: 4700});
+    }, () => reel?.cancel());
+  }
+
+  function mobileShowcase() {
+    const hold = 4000;
+    const transition = 900;
+    const control = previewFrame.querySelector('.model-toggle');
+    const header = document.querySelector('.header');
+    const callBar = document.querySelector('.mobile-contact');
+    let index = 0;
+    let paused = false;
+    let timer;
+    let sliding;
+    let loading = false;
+    let loaded = false;
+
+    function reset() {
+      sliding?.cancel();
+      index = 0;
+      track.style.transform = '';
+      control.hidden = true;
+    }
+
+    function advance() {
+      const from = track.style.transform || 'translateX(0%)';
+      index++;
+      const to = 'translateX(-' + index * 100 + '%)';
+      track.style.transform = to;
+      sliding = track.animate([{transform: from}, {transform: to}], {
+        duration: transition, easing: 'cubic-bezier(.42,0,.25,1)'
+      });
+      sliding.onfinish = () => {
+        if (index === total) control.hidden = true;
+        else schedule();
+      };
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      if (reduce.matches) return reset();
+      if (document.hidden || paused) return;
+      const {top, bottom, height} = previewFrame.getBoundingClientRect();
+      const start = Math.max(0, header.getBoundingClientRect().bottom);
+      const end = innerHeight - (callBar?.offsetHeight || 0);
+      const visible = Math.min(bottom, end) - Math.max(top, start);
+      if (visible <= 0) return reset();
+      if (!loaded && !loading) {
+        loading = true;
+        Promise.all([...track.querySelectorAll('img')].map(img => {
+          img.loading = 'eager';
+          return img.decode();
+        })).then(() => { loaded = true; schedule(); }).catch(() => { loading = false; });
+      }
+      if (!loaded || index === total || sliding?.playState === 'running') return;
+      // A landscape phone may be shorter than the photo. Use the available space.
+      if (visible < .95 * Math.min(height, end - start)) return;
+      control.hidden = false;
+      timer = setTimeout(advance, hold);
+    }
+
+    control.addEventListener('click', () => {
+      paused = !paused;
+      control.setAttribute('aria-label', paused ? 'Продовжити показ техніки' : 'Призупинити показ техніки');
+      control.classList.toggle('is-paused', paused);
+      schedule();
     });
-    reel = track.animate(frames, {duration: 4700});
-  }, () => reel?.cancel());
+    // Count a full hold only after the last scroll, with the photo in view.
+    window.addEventListener('scroll', () => {
+      clearTimeout(timer);
+      timer = setTimeout(schedule, 150);
+    }, {passive: true});
+    window.addEventListener('resize', schedule);
+    document.addEventListener('visibilitychange', schedule);
+    reduce.addEventListener('change', schedule);
+    schedule();
+  }
 
   for (const photo of home.querySelectorAll('.work-preview')) {
     const card = photo.closest('.work-route');
