@@ -41,6 +41,7 @@
 .compare-stage { grid-area: 1 / 1 / 2 / 3; }
 .compare-toolbar { grid-area: 2 / 2; }
 .process-frame { position: absolute; inset: 0; pointer-events: none; }
+.compare-stage.is-process { touch-action: pan-y pinch-zoom; user-select: none; }
 .compare-stage.is-process::after, .is-process .compare-grip { display: none; }
 .compare-return {
   display: inline-flex;

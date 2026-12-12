@@ -1,9 +1,44 @@
 'use strict';
-(()=>{const nav=document.querySelector('#main-nav'),menu=document.querySelector('.menu-toggle');if(!nav||!menu)return;function toggle(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Закрити меню':'Відкрити меню');}menu.addEventListener('click',()=>toggle(!nav.classList.contains('open')));nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>toggle(false)));document.addEventListener('click',e=>{if(!e.target.closest('.header'))toggle(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}});matchMedia('(min-width:701px)').addEventListener('change',()=>toggle(false));const file=location.pathname.split('/').pop()||'index.html';
-const page = file.endsWith('.html') ? file : file + '.html';
-const model = document.querySelector('.breadcrumbs a[href="tekhnika.html"]');
-const active = model ? 'tekhnika.html' : page === 'pereobladnannia.html' ? 'remont-avtobusiv.html' : page;
-nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAttribute('aria-current','page')});})();
+(() => {
+  const nav = document.querySelector('#main-nav');
+  const menu = document.querySelector('.menu-toggle');
+  if (!nav || !menu) return;
+  function toggle(open) {
+    nav.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
+    if (open) nav.scrollTop = 0;
+  }
+  menu.addEventListener('click', event => {
+    const open = !nav.classList.contains('open');
+    toggle(open);
+    if (open && event.detail === 0) nav.querySelector('a')?.focus({preventScroll: true});
+  });
+  nav.addEventListener('click', event => {
+    if (event.target.closest('a')) toggle(false);
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.header')) toggle(false);
+  });
+  document.addEventListener('focusin', event => {
+    if (!event.target.closest('.header') && nav.classList.contains('open')) toggle(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      toggle(false);
+      menu.focus({preventScroll: true});
+    }
+  });
+  matchMedia('(min-width:701px)').addEventListener('change', () => toggle(false));
+
+  const file = location.pathname.split('/').pop() || 'index.html';
+  const page = file.endsWith('.html') ? file : file + '.html';
+  const model = document.querySelector('.breadcrumbs a[href="tekhnika.html"]');
+  const active = model ? 'tekhnika.html' : page === 'pereobladnannia.html' ? 'remont-avtobusiv.html' : page;
+  nav.querySelectorAll('a').forEach(a => {
+    if (a.getAttribute('href') === active) a.setAttribute('aria-current', 'page');
+  });
+})();
 // Keep previously shared one-page bookmarks useful.
 (()=>{const file=location.pathname.split('/').pop();if(file&&file!=='index.html')return;const target={'#catalog':'tekhnika.html','#production':'vyrobnytstvo-kuzoviv.html','#service':'remont-avtobusiv.html','#location':'index.html#contacts'}[location.hash];if(target)location.replace(target)})();
 
@@ -307,8 +342,11 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
         () => move([[0, position], [1050, 100], [2350, 100], [4450, 0], [6150, 0], [7200, 50]]),
         () => { cancelAnimationFrame(animation); set(50); });
     } else {
-      desktopPreview(photo, () => move([[0, position], [950, 0]]),
-        () => move([[0, position], [500, 50]]));
+      // A short dwell avoids triggering the full reveal while crossing the row.
+      desktopPreview(photo, () => move([
+        [0, position], [180, position], [1030, 100], [1930, 100],
+        [3650, 0], [4900, 0], [5750, 50]
+      ]), () => move([[0, position], [450, 50]]));
     }
 
     const takeControl = () => {
@@ -336,19 +374,26 @@ nav.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===active)a.setAt
       const rect = photo.getBoundingClientRect();
       if (e.clientY < rect.top || e.clientY > rect.bottom) return;
       if (e.target === grip) takeControl();
-      drag = {id: e.pointerId, x: e.clientX, y: e.clientY, rect};
+      drag = {id: e.pointerId, x: e.clientX, y: e.clientY, rect, onHandle: e.target === grip};
+      if (e.pointerType === 'mouse' && drag.onHandle) grip.setPointerCapture(e.pointerId);
     });
     card.addEventListener('pointermove', e => {
       if (drag?.id !== e.pointerId) return;
+      const mouse = e.pointerType === 'mouse';
+      if (mouse && !(e.buttons & 1)) { drag = null; return; }
       const dx = e.clientX - drag.x;
       if (!swiped) {
         const dy = Math.abs(e.clientY - drag.y);
-        if (Math.max(Math.abs(dx), dy) < 8) return;
-        if (Math.abs(dx) < dy * 1.25) { drag = null; return; }
+        if (mouse) {
+          if (Math.abs(dx) < 2) return;
+        } else {
+          if (Math.max(Math.abs(dx), dy) < 8) return;
+          if (Math.abs(dx) < dy * 1.25) { drag = null; return; }
+        }
         takeControl();
         swiped = true;
-        // Keep mouse tracking absolute. A finger can grab the split from anywhere.
-        drag.start = e.pointerType === 'mouse' ? (drag.x - drag.rect.left) * 100 / drag.rect.width : position;
+        // Keep the grab offset on the handle. A mouse can also scrub anywhere on the photo.
+        drag.start = mouse && !drag.onHandle ? (drag.x - drag.rect.left) * 100 / drag.rect.width : position;
         card.setPointerCapture(e.pointerId);
       }
       set(drag.start + dx * 100 / drag.rect.width);

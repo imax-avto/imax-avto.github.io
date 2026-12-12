@@ -1,9 +1,27 @@
 'use strict';
 (()=>{const root=document.querySelector('.body-showcase');if(!root)return;
 const tabs=[...root.querySelectorAll('[data-body-tab]')],panels=[...root.querySelectorAll('[role=tabpanel]')],images=panels.map(p=>p.querySelector('img'));let requested=0,sequence=0;
-const ready=img=>{img.loading='eager';return img.decode().catch(()=>{});};
+function ready(img){
+  img.loading='eager';
+  if(img.complete && !img.naturalWidth)img.src=img.getAttribute('src');
+  return img.decode().then(()=>true,()=>false);
+}
+const error=document.createElement('p');
+error.className='body-photo-error';
+error.setAttribute('role','status');
+root.querySelector('.body-tabs').after(error);
 const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){images.forEach(ready);observer.disconnect();}},{rootMargin:'900px'});observer.observe(root);
-async function show(index,focus=false){requested=(index+tabs.length)%tabs.length;const target=requested,token=++sequence;root.setAttribute('aria-busy','true');await ready(images[target]);if(token!==sequence)return;tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===target));tab.tabIndex=i===target?0:-1;panels[i].hidden=i!==target;});document.querySelector('#body-slide-status').textContent=(target+1)+' / '+tabs.length;root.setAttribute('aria-busy','false');
+async function show(index,focus=false){requested=(index+tabs.length)%tabs.length;const target=requested,token=++sequence;root.setAttribute('aria-busy','true');
+error.textContent='';
+const loaded=await ready(images[target]);
+if(token!==sequence)return;
+if(!loaded){
+  requested=panels.findIndex(panel=>!panel.hidden);
+  root.setAttribute('aria-busy','false');
+  error.textContent='Фото не завантажилося. Виберіть цей кузов ще раз.';
+  return;
+}
+tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===target));tab.tabIndex=i===target?0:-1;panels[i].hidden=i!==target;});document.querySelector('#body-slide-status').textContent=(target+1)+' / '+tabs.length;root.setAttribute('aria-busy','false');
 const bodyField = document.querySelector('.contact-request input[name="model"]');
 if (bodyField && (!bodyField.value.trim() || bodyField.value === bodyField.dataset.selection)) {
   bodyField.value = panels[target].querySelector('h3').textContent.trim();

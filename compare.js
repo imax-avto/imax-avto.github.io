@@ -23,6 +23,7 @@ for (const block of document.querySelectorAll('.vehicle-comparison')) {
     current = requested = index;
     const step = steps[index];
     frame.hidden = !step;
+    slider.hidden = !!step;
     back.setAttribute('aria-pressed', String(!step));
     stage.classList.toggle('is-process', !!step);
     steps.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
@@ -41,6 +42,7 @@ for (const block of document.querySelectorAll('.vehicle-comparison')) {
     if (!steps[index]) return compare();
     requested = index;
     const token = ++selection;
+    const initialScroll = window.scrollY;
     const thumb = steps[index].querySelector('img');
     const photo = new Image();
     photo.alt = thumb.dataset.description || thumb.alt;
@@ -55,17 +57,21 @@ for (const block of document.querySelectorAll('.vehicle-comparison')) {
     if (token !== selection) return;
     frame.replaceChildren(photo);
     select(index);
-    keepInView();
+    if (Math.abs(window.scrollY - initialScroll) < 2) keepInView();
   }
 
   function keepInView() {
     const mobile = matchMedia('(max-width: 850px)').matches;
-    const start = mobile ? block.querySelector('.compare-toolbar') : stage;
-    const top = start.getBoundingClientRect().top;
-    const header = document.querySelector('.header').getBoundingClientRect().bottom;
+    const header = Math.max(0, document.querySelector('.header').getBoundingClientRect().bottom);
     const footer = document.querySelector('.mobile-contact');
     const bottom = footer?.offsetHeight ? footer.getBoundingClientRect().top : innerHeight;
-    const overflow = block.querySelector('.compare-caption').getBoundingClientRect().bottom - bottom + 12;
+    const captionBottom = block.querySelector('.compare-caption').getBoundingClientRect().bottom;
+    const titleTop = block.querySelector('.compare-copy').getBoundingClientRect().top;
+    const fits = captionBottom - titleTop <= bottom - header - 24;
+    // Keep the title visible when there is room, otherwise favour the photo and controls.
+    const top = mobile && fits ? titleTop :
+      (mobile ? block.querySelector('.compare-toolbar') : stage).getBoundingClientRect().top;
+    const overflow = captionBottom - bottom + 12;
     const available = top - header - 10;
     const shift = Math.min(available, Math.max(0, overflow));
     if (Math.abs(shift) > 1) {
@@ -88,13 +94,30 @@ for (const block of document.querySelectorAll('.vehicle-comparison')) {
   block.addEventListener('keydown', event => {
     if (event.key === 'Escape' && current !== -1) reset();
   });
-  // The native range remains above every photo, so dragging always compares.
+  // An ordinary tap on a process photo should leave the selected step in view.
+  let drag;
+  stage.addEventListener('pointerdown', event => {
+    if (current === -1 || !event.isPrimary || event.button !== 0) return;
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = Math.abs(event.clientX - drag.x);
+    const dy = Math.abs(event.clientY - drag.y);
+    if (current !== -1) {
+      if (Math.max(dx, dy) < 10) return;
+      if (dx < dy * 1.25) { drag = null; return; }
+      compare();
+    }
+    const rect = stage.getBoundingClientRect();
+    slider.value = 100 * (event.clientX - rect.left) / rect.width;
+    renderSplit();
+  });
+  stage.addEventListener('lostpointercapture', () => { drag = null; });
   slider.addEventListener('input', () => {
     if (requested !== -1 || current !== -1) compare(slider.value);
     else renderSplit();
-  });
-  slider.addEventListener('click', () => {
-    if (current !== -1) compare();
   });
   renderSplit();
 }

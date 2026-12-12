@@ -23,30 +23,46 @@
       <input type="text" name="_honey" class="rf-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="button dark" type="submit">Надіслати запит</button>
       <p class="rf-note">Відповімо в робочий час: Пн–Пт 09:00–20:00, Сб 09:00–18:00.</p>
-      <p class="rf-status" role="status" aria-live="polite"></p>
+      <p id="${id}-status" class="rf-status" role="status" aria-live="polite"></p>
     </form>`;
     const form=box.querySelector('form');
     const status=form.querySelector('.rf-status');
+    const btn=form.querySelector('button');
+    function invalid(field,message){
+      status.className='rf-status error';
+      status.textContent=message;
+      const input=form.elements.namedItem(field);
+      input.setAttribute('aria-invalid','true');
+      input.setAttribute('aria-describedby',status.id);
+      input.focus();
+    }
+    form.addEventListener('input',e=>{
+      if(!e.target.hasAttribute('aria-invalid'))return;
+      e.target.removeAttribute('aria-invalid');
+      e.target.removeAttribute('aria-describedby');
+      status.textContent='';
+    });
     form.addEventListener('submit',async e=>{
       e.preventDefault();
       const f=new FormData(form);
       const name=(f.get('name')||'').trim(), phone=(f.get('phone')||'').trim();
-      if(f.get('_honey'))return;
-      if(!name){status.className='rf-status error';status.textContent='Вкажіть, будь ласка, ім’я.';form.name.focus();return;}
-      if(phone.replace(/\D/g,'').length<9){status.className='rf-status error';status.textContent='Перевірте номер телефону.';form.phone.focus();return;}
-      const btn=form.querySelector('button');btn.disabled=true;btn.textContent='Надсилаємо…';status.className='rf-status';status.textContent='';
+      if(f.get('_honey')||btn.disabled)return;
+      if(!name)return invalid('name','Вкажіть, будь ласка, ім’я.');
+      const digits=phone.replace(/\D/g,'');
+      if(digits.length<9 || digits.length>15 || !/^\+?[0-9\s().–-]+$/.test(phone))return invalid('phone','Перевірте номер телефону.');
+      btn.disabled=true;btn.textContent='Надсилаємо…';status.className='rf-status';status.textContent='';
       const modelValue=(f.get('model')||'').trim();
       try{
         const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({
           'Ім’я':name,'Телефон':phone,'Модель / завдання':modelValue||'—','Коментар':(f.get('message')||'').trim()||'—','Сторінка':location.href,
           _subject:'Запит з сайту: '+(modelValue||'консультація'),_template:'table',_captcha:'false'})});
-        const data=await r.json().catch(()=>({}));
-        if(!r.ok||String(data.success)==='false')throw new Error('send');
+        const data=await r.json();
+        if(!r.ok || String(data?.success)!=='true')throw new Error('send');
         form.innerHTML=`<h3>Дякуємо, запит надіслано!</h3><p class="rf-lead">Менеджер зв’яжеться з вами найближчим часом. Якщо питання термінове — телефонуйте <a href="tel:+380674701595">${PHONE}</a>.</p>`;
       }catch(err){
         btn.disabled=false;btn.textContent='Надіслати запит';
         status.className='rf-status error';
-        status.innerHTML=`Не вдалося надіслати. Зателефонуйте, будь ласка: <a href="tel:+380674701595">${PHONE}</a>.`;
+        status.innerHTML=`Не вдалося підтвердити надсилання. Зателефонуйте нам <a href="tel:+380674701595">${PHONE}</a>.`;
       }
     });
   }
