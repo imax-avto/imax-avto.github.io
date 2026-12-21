@@ -7,8 +7,8 @@
 .fleet-gallery{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:20px}
 .fleet-gallery button{position:relative;border:0;padding:0;background:#eef1f4;cursor:zoom-in;overflow:hidden}
 .fleet-gallery button:first-child{grid-column:1/-1}
-.fleet-gallery button:first-child:after{content:"↗";position:absolute;right:10px;bottom:10px;background:#fff;color:#142536;font:20px/36px sans-serif;width:36px}
-.fleet-gallery img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+.fleet-gallery button:first-child:after{content:"в†—";position:absolute;right:10px;bottom:10px;background:#fff;color:#142536;font:20px/36px sans-serif;width:36px}
+.fleet-gallery img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .fleet-gallery button:hover:after{color:#c12431}
 .fleet-view{padding:0;border:0;background:#101b27;color:white;margin:auto;max-width:96vw;max-height:96dvh}
 .fleet-view::backdrop{background:#07101bee}
@@ -20,3 +20,21 @@
 html:has(.fleet-view[open]){overflow:hidden}
 @media(max-width:900px){.fleet-grid{grid-template-columns:1fr;gap:36px}.fleet-grid .fleet-case{max-width:580px;margin:auto}}
 @media(max-width:700px){.fleet-gallery{grid-template-columns:2fr 1fr;gap:4px}.fleet-gallery button:first-child{grid-column:1;grid-row:1/3}.fleet-view span{font-size:12px}}
+dialog.fleet-view[open]{display:block;width:min(98vw,130dvh,1600px);max-width:none;max-height:100dvh}
+.fleet-view img{width:100%;max-height:calc(100dvh - 90px);object-position:center}
+.fleet-more{margin-top:32px}
+.fleet-more summary{display:flex;justify-content:center;align-items:center;gap:18px;cursor:pointer;border:1px solid #bcc6cf;color:#172839;font-weight:800;padding:16px}
+.fleet-more summary:after{content:"+";color:#bf2531;font-size:22px}
+.fleet-more[open] summary:after{content:"в€’"}
+.fleet-more:not([open]) summary span:last-child,.fleet-more[open] summary span:first-child{display:none}
+.fleet-more[open] summary{margin-bottom:28px}
+@media(max-width:700px){
+ .fleet-gallery{grid-template-columns:1fr 1fr}
+ .fleet-gallery button:first-child{grid-column:1/-1;grid-row:auto}
+ .fleet-gallery button:not(:first-child) img{aspect-ratio:4/3}
+ dialog.fleet-view[open]{width:100vw}
+}
+.vehicle-zoom{position:relative;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.vehicle-zoom:after{content:"в†—";position:absolute;right:10px;bottom:10px;width:38px;background:white;color:#142536;font:22px/38px sans-serif}
+#vehicle-dialog .vehicle-zoom img{display:block;object-position:center}
+@media(min-width:960px){#vehicle-dialog[open]{width:min(1280px,96vw)}#vehicle-dialog .vehicle-layout{grid-template-columns:56fr 44fr}}

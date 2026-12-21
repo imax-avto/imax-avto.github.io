@@ -1,8 +1,8 @@
 (() => {
   const viewer = document.createElement('dialog');
   viewer.className = 'fleet-view';
-  viewer.setAttribute('aria-label', 'Фото проєкту');
-  viewer.innerHTML = '<img alt=""><footer><span aria-live="polite"></span><button aria-label="Попереднє фото">←</button><button aria-label="Наступне фото">→</button><button aria-label="Закрити" autofocus>×</button></footer>';
+  viewer.setAttribute('aria-label', 'Р¤РѕС‚Рѕ РїСЂРѕС”РєС‚Сѓ');
+  viewer.innerHTML = '<img alt=""><footer><span aria-live="polite"></span><button aria-label="РџРѕРїРµСЂРµРґРЅС” С„РѕС‚Рѕ">в†ђ</button><button aria-label="РќР°СЃС‚СѓРїРЅРµ С„РѕС‚Рѕ">в†’</button><button aria-label="Р—Р°РєСЂРёС‚Рё" autofocus>Г—</button></footer>';
   document.body.append(viewer);
   const image = viewer.querySelector('img');
   const [prev, next, close] = viewer.querySelectorAll('button');
@@ -11,7 +11,7 @@
     index = (i + photos.length) % photos.length;
     image.src = photos[index].src;
     image.alt = photos[index].alt;
-    viewer.querySelector('span').textContent = (index + 1) + ' / ' + photos.length + ' · ' + image.alt;
+    viewer.querySelector('span').textContent = (index + 1) + ' / ' + photos.length + ' В· ' + image.alt;
   }
   document.querySelectorAll('.fleet-gallery').forEach(group => {
     group.querySelectorAll('button').forEach((button, i) => {
@@ -22,6 +22,13 @@
       };
     });
   });
+  const zoom = document.querySelector('.vehicle-zoom');
+  if (zoom) zoom.onclick = () => {
+    photos = zoom.querySelectorAll('img');
+    prev.hidden = next.hidden = true;
+    show(0);
+    viewer.showModal();
+  };
   prev.onclick = () => show(index - 1);
   next.onclick = () => show(index + 1);
   close.onclick = () => viewer.close();
