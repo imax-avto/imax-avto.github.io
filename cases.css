@@ -45,3 +45,4 @@ dialog.fleet-view[open]{display:block;width:min(98vw,130dvh,1600px);max-width:no
  background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23142536' stroke-width='2'%3E%3Cpath d='M5 19L19 5M6 5H19V18'/%3E%3C/svg%3E") center/20px no-repeat
 }
 .fleet-gallery button:focus:not(:focus-visible),.vehicle-zoom:focus:not(:focus-visible){outline:none}
+.fleet-gallery img[src*="case-grain-"]{aspect-ratio:16/9;object-fit:contain}
