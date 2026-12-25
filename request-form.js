@@ -9,6 +9,7 @@
     const model=box.dataset.model||'';
     const title=box.dataset.title||'Запит ціни';
     const lead=box.dataset.lead||'Залиште номер — менеджер передзвонить і назве ціну та терміни.';
+    const comment=box.dataset.comment||'Яка комплектація вас цікавить? Що хочете уточнити?';
     const modelLabel=box.dataset.modelLabel||'Модель або завдання';
     const ph=(box.dataset.placeholder||'Наприклад, ISUZU NQR90 з фургоном').replace(/"/g,'&quot;');
     box.classList.add('request-form');
@@ -19,7 +20,7 @@
         <label for="${id}-phone">Телефон<input id="${id}-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+380 __ ___ __ __" required></label>
       </div>
       <label for="${id}-model">${modelLabel}<input id="${id}-model" name="model" value="${model.replace(/"/g,'&quot;')}" placeholder="${ph}"></label>
-      <label for="${id}-msg"><span>Коментар <em>(необов’язково)</em></span><textarea id="${id}-msg" name="message" rows="2" placeholder="Кузов, кількість, бажані терміни"></textarea></label>
+      <label for="${id}-msg"><span>Коментар <em>(необов’язково)</em></span><textarea id="${id}-msg" name="message" rows="2" placeholder="${comment}"></textarea></label>
       <input type="text" name="_honey" class="rf-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="button dark" type="submit">Надіслати запит</button>
       <p class="rf-note">Відповімо в робочий час: Пн–Пт 09:00–20:00, Сб 09:00–18:00.</p>
@@ -55,8 +56,10 @@
       if(digits.length<9 || digits.length>15 || !/^\+?[0-9\s().–-]+$/.test(phone))return invalid('phone','Перевірте номер телефону.');
       btn.disabled=true;btn.textContent='Надсилаємо…';status.className='rf-status';status.textContent='';
       const modelValue=(f.get('model')||'').trim();
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),15000);
       try{
-        const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({
+        const r=await fetch(ENDPOINT,{signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({
           'Ім’я':name,'Телефон':phone,'Модель / завдання':modelValue||'—','Коментар':(f.get('message')||'').trim()||'—','Сторінка':location.origin + location.pathname,
           _subject:'Запит з сайту: '+(modelValue||'консультація'),_template:'table',_captcha:'false'})});
         const data=await r.json();
@@ -66,7 +69,7 @@
         btn.disabled=false;btn.textContent='Надіслати запит';
         status.className='rf-status error';
         status.innerHTML=`Не вдалося підтвердити надсилання. Зателефонуйте нам <a href="tel:+380674701595">${PHONE}</a>.`;
-      }
+      }finally{clearTimeout(timeout);}
     });
   }
   document.querySelectorAll('[data-request-form]').forEach(build);
