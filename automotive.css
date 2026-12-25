@@ -253,3 +253,24 @@ body .vehicle-comparison .work-step[aria-pressed=true]:before {color:inherit}
 .fleet-case .fleet-gallery button[hidden]{display:none}
 .fleet-case .fleet-gallery button:first-child span{position:absolute;left:10px;bottom:10px;color:white;background:#0b1927e8;padding:6px 10px;font:700 13px/1.4 var(--body)}
 @media(max-width:700px){.project-options button:last-of-type{grid-column:1/-1}}
+
+/* Keep the model, photographs and caption together. */
+.fleet-grid .fleet-case{
+  width:100%;margin-block:0;background:var(--paper);border-radius:var(--panel);
+  padding:clamp(14px,1.4vw,22px);align-self:stretch;
+}
+.fleet-case .fleet-heading{padding:4px 2px 16px}
+.fleet-case .fleet-heading .eyebrow{margin:0;color:var(--muted);font-size:13px}
+.fleet-case .fleet-heading h3{margin:6px 0 0}
+.fleet-case .fleet-gallery{margin:0;align-self:start}
+.fleet-case .fleet-gallery button{border-radius:var(--control)}
+.fleet-case>p:last-child{padding:14px 2px 4px}
+@media(min-width:901px){
+  @supports(grid-template-rows:subgrid){
+    .fleet-grid .fleet-case{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}
+  }
+}
+@media(max-width:900px){
+  .fleet-projects .fleet-grid{gap:24px}
+  .fleet-case .fleet-heading h3{font-size:25px}
+}
