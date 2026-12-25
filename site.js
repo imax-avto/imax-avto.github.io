@@ -417,3 +417,11 @@
     bar.classList.toggle('banner-visible', entry.intersectionRatio >= 0.5);
   }, {rootMargin: '-65px 0px -70px', threshold: [0, 0.5]}).observe(action);
 })();
+
+// Keep navigation legible as the cover moves under the header.
+if (document.querySelector('.feature')) {
+  const mast = document.querySelector('.header');
+  const syncMast = () => mast.classList.toggle('past-cover', scrollY > 12);
+  syncMast();
+  window.addEventListener('scroll', syncMast, {passive:true});
+}

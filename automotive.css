@@ -1,0 +1,151 @@
+/* Automotive theme — shared surfaces and text */
+:root{
+ --deep:#081322;--surface:#101f31;--raised:#17293d;--paper:var(--surface);
+ --navy:#f6f8fb;--muted:#b6c4d4;--line:#304053;--ink:#101e31;
+ --accent:#d42033;--signal:#ff5965;--white:#fff;
+ color-scheme:dark;
+}
+body{background:var(--deep);color:var(--navy)}
+body :focus-visible{outline:3px solid #ff7581;outline-offset:3px}
+body .header{background:#081322f7;color:white;box-shadow:none;border:0;backdrop-filter:blur(14px)}
+.header .header-inner{border-bottom:1px solid #ffffff36}
+.header .header-call,.header .header-call strong,.header nav a,.header nav a strong{color:white}
+.header .header-call{border-color:var(--line)}
+.header .header-call span,.header nav a:hover{color:#ced8e4}
+.header nav a[aria-current=page]{text-decoration-color:var(--signal)}
+.header .menu-toggle{background:transparent;border:0}
+.header .menu-toggle span{background:white;width:24px}
+@media(max-width:700px){
+ .header #main-nav.open{background:var(--deep);border-color:var(--line)}
+ .header #main-nav.open a{background:var(--surface);border-color:var(--line);color:white}
+ .header #main-nav.open a span{color:var(--muted)}
+ .header #main-nav.open a[aria-current=page]{background:var(--raised);border-left-color:var(--signal)}
+}
+body :is(.eyebrow,.route-crumb,.breadcrumbs,.direction-intro p,.detail-copy p,.legal-text p,.legal-text li,.section-heading p,.rc-hours,.rc-intro p,.model-experience p,.model-options p,.spec-source,.result-count,.product-brand,.spec-table dt,.product-specs dt,.detail-section p,.product-content>p,.other-model small,.service-pair p,.fleet-case p,.faq-list p,.legal-date,.notfound p){color:var(--muted)}
+body :is(.route-crumb,.breadcrumbs) a:hover{color:white}
+body :is(h1,h2,h3,.cl-phone,.rc-phone,.direction-intro a,.spec-table dd,.product-specs dd,.other-model span,.faq-list summary,.detail-related a,.model-options a,.model-experience li,.model-experience h3,.contact-list a){color:var(--navy)}
+body :is(.detail-related a,.model-experience li,.model-options,.other-model,.model-experience,.body-slide,.catalog-all-button,.photo-send,.route-contact--form .request-form,.request-form,.contact-request,.map-placeholder,.detail-request,.body-slide-copy){background:var(--surface);border-color:var(--line)}
+body :is(.rc-intro .eyebrow,.detail-copy .eyebrow,.route-card .eyebrow,.fleet-case .eyebrow,.vehicle-comparison .compare-topic){color:#d8e1eb;font:800 12px/1.45 var(--body);letter-spacing:.13em}
+body :is(.button,.button.dark,.feature .button,.request-form button[type=submit],.product-actions .product-call,.mobile-contact>a){background:white;color:var(--ink);border-color:white;border-radius:4px;font-weight:800}
+body :is(.button,.button.dark,.feature .button,.request-form button[type=submit],.product-actions .product-call,.mobile-contact>a):hover{background:#dae4f0;color:var(--ink)}
+body :is(.button,.mobile-contact>a) svg{color:#c51b2f}
+body .mobile-contact{background:#081322fa;border-top-color:var(--line)}
+body :is(.header-inner,.route-contact,.route-crumb,.direction-intro,.catalog-tools,.footer-columns>div,.product-actions,.spec-table>div,.product-specs>div,.faq-list details,.contact-list>div,.detail-section,.other-models,.body-controls,.detail-related,.project-facts>div){border-color:var(--line)}
+body :is(.product-photo,.detail-photo,.fleet-gallery button,.model-preview,.work-preview){background:#142136}
+body .image-label{color:var(--ink)}
+body :is(.product-actions .product-details,.catalog-all-button,.notfound-links .button+.button,.msg-link,.detail-related a,.copy-manager,.contact-close,.dialog-close,.project-options button,.filters button,.body-tabs button,.fleet-more summary,.body-controls button){color:white;background:var(--surface);border:1px solid var(--line);border-radius:4px}
+body :is(.catalog-all-button,.msg-link,.detail-related a,.copy-manager,.project-options button,.filters button,.fleet-more summary,.body-tabs button,.body-controls button,.other-model):hover{color:white;background:var(--raised);border-color:#768ca4}
+body :is(.project-options button,.filters button,.body-tabs button)[aria-pressed=true],body .body-tabs button[aria-selected=true]{background:white;color:var(--ink);border-color:white;--truck-icon-bg:#fff}
+body .body-tabs button:not([aria-selected=true]){--truck-icon-bg:var(--surface)}
+body .body-tabs button :is(span,strong,svg){color:inherit}
+body .route-card>div .route-link{display:flex;align-items:center;justify-content:space-between;color:white;border-color:var(--line);min-height:48px}
+body .route-link span,body .fleet-more summary:after,body .faq-list summary:after{color:var(--signal)}
+body .route-card>div>p:not(.eyebrow){color:var(--muted)}
+body .home-routes .route-card{box-shadow:none}
+body .home-routes .section-heading h2{font-size:clamp(32px,4vw,62px)}
+body .contact{background:#0c1a2b;border-top:1px solid var(--line)}
+body :is(.request-form,.contact-request,.detail-request,.photo-send){color:var(--navy)}
+body :is(.photo-send summary,.request-form label,.request-form h3,.request-form button,.contact-list dd,.cl-route,.manager-number,.dialog-number,.dialog-content,.availability-note,.dialog-content summary,.text-link,.body-slide-copy a,.map-placeholder,.contact-list .cl-route){color:white}
+body :is(.request-form p,.contact-list dt,.request-form label em,.request-form .rf-messengers>span,.contact-intro>p,.photo-send p,.body-slide-copy p,.body-slide-copy li,.contact-dialog p,.dialog-content p,.dialog-content li,.vehicle-details p,.map-placeholder small){color:var(--muted)}
+body :is(.request-form input,.request-form textarea,.search input){background:#091626;color:white;border:1px solid #45576b;border-radius:3px}
+body :is(.request-form input,.request-form textarea,.search input)::placeholder{color:#9fadc1}
+body .request-form :is(input,textarea):focus{outline-color:white}
+body .request-form .rf-status.error{color:#ff9fa6}
+body :is(.contact-dialog,#vehicle-dialog,#vehicle-dialog .dialog-content,#vehicle-dialog .vehicle-details,#vehicle-dialog .dialog-content .request-form){background:var(--surface);color:white}
+body #vehicle-dialog .dialog-close{background:var(--deep);color:white;border:1px solid #647389}
+body :is(.site-footer,.site-footer .footer-columns){background:#050e1a}
+body .site-footer{border-top:1px solid var(--line)}
+body .site-footer .footer-columns .msg-link{background:var(--surface)}
+body .msg-link svg{color:#d4e0f1}
+body :is(.legal-text,.spec-source,.dialog-content,.model-options,.vehicle-details) a:not(.button){color:#e3edfb}
+body .vehicle-comparison{background:var(--surface);box-shadow:0 0 0 100vmax var(--surface)}
+body .vehicle-comparison .compare-copy h2,body .vehicle-comparison .compare-caption strong{color:white}
+body .vehicle-comparison .compare-caption p{color:#c8d3df}
+body .vehicle-comparison .compare-grip{color:var(--ink)}
+body .vehicle-comparison .compare-grip:before,body .vehicle-comparison .compare-grip:after{border-color:var(--ink)}
+body .vehicle-comparison :is(.work-step,.compare-return,.compare-arrows button){color:#e3eaf3;border-color:#405167;background:transparent}
+body .vehicle-comparison .compare-arrows button:before{color:white}
+body .vehicle-comparison .compare-return{display:flex;align-items:center;border-radius:3px}
+body .vehicle-comparison .compare-return[aria-pressed=true]{background:white;color:var(--ink);border-color:white}
+body .vehicle-comparison .compare-return:before{border-color:currentColor;background:linear-gradient(to right,currentColor 38%,transparent 38% 60%,currentColor 60% 68%,transparent 68%)}
+body .vehicle-comparison .work-step[aria-pressed=true],body .vehicle-comparison .work-step:hover{color:var(--signal)}
+body .vehicle-comparison .work-step[aria-pressed=true]:before{color:inherit}
+body .vehicle-comparison .work-step:after{color:inherit}
+@media(max-width:850px){body .vehicle-comparison .work-step[aria-pressed=true]{color:var(--ink);background:white;box-shadow:none}}
+/* Panoramic cover */
+body:has(.feature){--mast:90px}
+body:has(.feature) .header:not(.past-cover):not(:has(nav.open)){background:transparent;backdrop-filter:none}
+.feature{margin-top:calc(-1 * var(--mast));min-height:clamp(680px,58vw,1040px);background:var(--deep);padding:var(--mast) 0}
+.feature .wrap{padding-block:32px}
+.feature-art img{height:86%;position:absolute;top:7%;transform:none;object-position:60% center;filter:saturate(.78)}
+.feature-art:after{background:linear-gradient(180deg,#081322 7%,transparent 35%,transparent 67%,#081322 93%),linear-gradient(90deg,#071528f5,#091828bb 28%,transparent 59%)}
+.feature h1{font:500 clamp(64px,6.15vw,108px)/1.04 var(--head);margin:24px 0;letter-spacing:-.035em}
+.feature p{max-width:min(28vw,440px);color:#e9eef5;font-size:clamp(16px,1.35vw,23px);margin:0 0 32px;text-wrap:balance}
+.feature-end{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff46;position:absolute;bottom:0;left:5%;right:5%;height:var(--mast);font-size:14px;color:white}
+.feature-end a{display:flex;align-items:center;gap:12px;min-height:44px}
+.feature-end a:before{content:"↓";font:22px Arial}
+.feature-end span:before{content:"";display:inline-block;width:6px;height:6px;background:#ec2639;margin:0 12px 2px 0}
+@media(min-width:701px) and (max-width:1230px){
+ .feature{min-height:610px}
+ .feature-art img{height:76%;top:12%;object-position:49% center}
+ .feature-art:after{background:linear-gradient(180deg,#081322 12%,transparent 39%,transparent 64%,#081322 88%),linear-gradient(90deg,#071528f5,transparent 65%)}
+ .feature h1{font-size:6.4vw}
+ .feature p{max-width:33vw}
+}
+@media(max-width:700px){
+ body:has(.feature){--mast:64px}
+ .feature{padding:var(--mast) 0 64px;min-height:0}
+ .feature .wrap{padding-block:30px 20px}
+ .feature small{font-size:10px}
+ .feature h1{font-size:clamp(44px,12.5vw,68px);margin:16px 0}
+ .feature p{max-width:390px;font-size:15px;line-height:1.55;margin-bottom:calc(71vw + 12px)}
+ .feature-art{bottom:150px;height:71vw}
+ .feature-art img{height:100%;top:0;left:0;width:100%;object-position:71% center}
+ .feature-art:after{background:linear-gradient(#081322,transparent 30%,transparent 80%,#081322)}
+ .feature-end{font-size:11px;gap:8px}
+ .feature-end span:before{margin-right:6px}
+ .feature-end a{gap:7px}
+ .feature .button{font-size:14px}
+}
+body .route-crumb a,body .route-crumb span{color:var(--muted)}
+body .route-crumb span:last-child{color:white}
+body .notfound-links .button.dark,body .filters button.active,body .production .body-tabs button[aria-selected=true],body .fleet-projects .project-options button[aria-pressed=true]{background:white;color:var(--ink);border-color:white;--truck-icon-bg:white}
+body .production .body-showcase{background:var(--deep);color:white;padding-inline:0;border:none;margin-inline:0}
+body .production .body-tabs button :is(span,strong,svg){color:inherit}
+body .production .body-showcase .body-slide-copy :is(p,li,.eyebrow),body .production .body-controls span{color:var(--muted)}
+body .production .body-questions strong,body .vehicle-contact strong,body .spec-table .price-row dd,body .product-specs .price-row dd{color:white}
+body .request-form input:not(.rf-honey){background:#091626;color:white;border:1px solid #45576b}
+body .request-form input[aria-invalid=true]:not(.rf-honey){border-color:#ff7c85}
+body .request-form :is(input,textarea):focus{outline:2px solid #cbd9ea}
+body .header #main-nav.open a strong{color:white}
+body .mobile-contact .msg-link{background:var(--raised)}
+body .fleet-projects .project-options button:not([aria-pressed=true]):hover{border-color:#b3c1cf}
+body .product .product-actions .product-details:hover{color:white;background:var(--raised)}
+body :is(.model-options,.model-experience,.detail-section,.body-slide,.body-questions,.other-model,.contact-list>div,.other-models,.price-row,.model-info,.catalog-tools,.fleet-projects,.detail-related,.product-specs>div){border-color:var(--line)}
+
+@media(min-width:701px) and (max-width:940px){
+ .feature-art img{top:17%;height:66%;object-position:43% center}
+ .feature-art:after{background:linear-gradient(#081322 17.5%,transparent 38%,transparent 65%,#081322 82.5%),linear-gradient(90deg,#081322 8%,transparent 62%)}
+ .feature .button{padding-inline:13px;font-size:13px;gap:8px}
+ .feature p{max-width:31vw}
+}
+@media(max-width:700px){
+ .feature-art{bottom:144px;height:71vw}
+ .feature-art:after{background:linear-gradient(#081322 2%,transparent 33%,transparent 78%,#081322 98%)}
+ .feature p{margin-bottom:calc(71vw + 22px)}
+}
+
+@media(min-width:701px) and (max-width:760px){
+ .feature{display:flex;align-items:center}
+ .feature-art{inset:0;height:auto}
+ .feature-art img{width:100%;max-width:100%;transform:none;object-fit:cover}
+ .feature .button{width:auto}
+ .feature .wrap{padding-block:32px}
+ .feature p{margin-bottom:24px}
+}
+@media(min-width:701px) and (max-width:940px){
+ .feature-art img{height:61%;top:19.5%;object-position:40% center}
+ .feature-art:after{background:linear-gradient(#081322 20%,transparent 38%,transparent 65%,#081322 80%),linear-gradient(90deg,#081322 8%,transparent 62%)}
+ .feature .button{font-size:12px}
+}
+@media(min-width:701px) and (max-width:1240px){.header #main-nav{gap:clamp(10px,1.4vw,17px)}.header #main-nav a{font-size:13px}}
