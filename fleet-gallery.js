@@ -7,12 +7,45 @@
   const image = viewer.querySelector('img');
   const [prev, next, close] = viewer.querySelectorAll('button');
   let photos, index, start;
+  let revision = 0;
+  let warmup;
+  const mobile = matchMedia('(max-width: 760px)');
+  const source = p => (mobile.matches && p.dataset.mobile) || p.dataset.full || p.src;
   function show(i) {
+    const ticket = ++revision;
+    clearTimeout(warmup);
     index = (i + photos.length) % photos.length;
-    image.src = photos[index].dataset.full || photos[index].src;
-    image.alt = photos[index].alt;
-    viewer.querySelector('span').textContent = photos.length === 1 ? image.alt : (index + 1) + ' / ' + photos.length + ' · ' + image.alt;
+    const p = photos[index];
+    const url = source(p);
+    image.alt = p.alt;
+    const caption = viewer.querySelector('span');
+    caption.textContent = photos.length === 1 ? p.alt : (index + 1) + ' / ' + photos.length + ' · ' + p.alt;
+    // Reuse the card while the larger image decodes. Ignore late responses.
+    image.src = p.src;
+    if (url === p.src) return;
+    const full = new Image();
+    full.fetchPriority = 'high';
+    full.src = url;
+    full.decode().then(() => {
+      if (ticket !== revision) return;
+      image.src = full.src;
+      if (photos.length < 2 || navigator.connection?.saveData) return;
+      warmup = setTimeout(() => {
+        for (const step of new Set([1, photos.length - 1])) {
+          const neighbor = new Image();
+          neighbor.fetchPriority = 'low';
+          neighbor.src = source(photos[(index + step) % photos.length]);
+        }
+      }, 180);
+    }).catch(() => {
+      if (ticket === revision && !image.naturalWidth) caption.textContent = 'Не вдалося завантажити фото. Спробуйте ще раз.';
+    });
   }
+  viewer.addEventListener('close', () => {
+    revision++;
+    clearTimeout(warmup);
+    start = null;
+  });
   document.querySelectorAll('.fleet-gallery').forEach(group => {
     group.querySelectorAll('button').forEach((button, i) => {
       if (i >= 3) button.hidden = true;
@@ -24,6 +57,8 @@
       }
       button.onclick = () => {
         photos = group.querySelectorAll('img');
+        // Only warm the small frames for this open collection.
+        for (const thumb of photos) thumb.loading = 'eager';
         prev.hidden = next.hidden = photos.length < 2;
         show(i);
         viewer.showModal();
