@@ -147,3 +147,31 @@ body .vehicle-comparison .work-step[aria-pressed=true]:before {color:inherit}
   body .vehicle-comparison .work-step:hover:before {color:inherit}
   body .vehicle-comparison .work-step:hover {background:#304960;color:white}
 }
+
+.repair-list article{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);align-items:center}
+.repair-list h3{font:500 clamp(26px,3vw,40px)/1.2 var(--head);margin:0 0 12px}
+.repair-list p{line-height:1.65;color:var(--muted);max-width:48ch}
+#conversion,#body-types{scroll-margin-top:110px}
+@media(max-width:700px){.repair-list article{grid-template-columns:1fr;gap:16px}}
+
+.sequence{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 5%;align-items:center;margin-block:34px 60px;scroll-margin-top:105px}
+.sequence h2{grid-column:1/-1;font:500 clamp(28px,3vw,46px)/1.15 var(--head);margin:0}
+.frame-main{width:100%;aspect-ratio:3/2;object-fit:contain;display:block;border-radius:var(--panel);touch-action:pan-y pinch-zoom;user-select:none}
+.frame-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.sequence button{cursor:pointer;border:0;background:var(--paper);color:var(--navy);border-radius:var(--control);padding:0;min-height:44px}
+.frame-row img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:inherit}
+.frame-row button[aria-pressed=true]{outline:2px solid var(--navy);outline-offset:2px}
+.frame-nav{display:flex;gap:8px;align-items:center}
+
+.frame-nav button{width:44px;font:22px Arial}
+.frame-info h3{margin:16px 0 8px;font:500 clamp(24px,2.4vw,36px)/1.15 var(--head)}
+.frame-info p{color:var(--muted);line-height:1.55;margin:0;max-width:42ch}
+@media(max-width:760px){
+ .sequence{grid-template-columns:minmax(0,1fr);gap:15px;margin-block:24px 32px}
+ .frame-info h3{font-size:22px;margin:0 0 8px;min-height:44px;display:flex;align-items:center}
+ .frame-nav{float:right;margin-left:8px}
+
+ .frame-info p{clear:both;font-size:14px;min-height:4.65em}
+}
+.frames{position:relative}
+.frame-count{position:absolute;top:12px;right:12px;background:var(--deep);color:white;padding:5px 10px;font-size:12px;border-radius:6px;pointer-events:none}
