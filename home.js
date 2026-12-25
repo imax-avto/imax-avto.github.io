@@ -36,9 +36,9 @@ function renderVehicles(){
   const query=normalize(search.value);
   const matches=vehicles.filter(v=>(activeFilter==='all'||v.type===activeFilter)&&matchesQuery(v,query));
   const overview=activeFilter==='all'&&!query&&!showAll;
-  document.querySelector('[data-filter="all"]').textContent=showAll||query?'Уся техніка':'Популярні';
+  document.querySelector('[data-filter="all"]').textContent=showAll||query||activeFilter!=='all'?'Уся техніка':'Популярні';
   const shown=overview?matches.filter(v=>featuredIds.includes(v.id)):matches;
-  allButton.hidden=activeFilter!=='all'||!!query;allButton.textContent=showAll?'Повернутися до огляду':'Весь каталог · '+vehicles.length+' моделей';allButton.setAttribute('aria-expanded',String(showAll));
+  allButton.hidden=activeFilter!=='all'||!!query;allButton.textContent=showAll?'Показати популярні моделі':'Показати весь каталог · '+vehicles.length+' моделей';allButton.setAttribute('aria-expanded',String(showAll));
   grid.innerHTML=shown.map(v=>`<article class="product" data-vehicle="${v.id}"><button type="button" class="product-photo ${v.contain?'contain':''} ${v.small?'small-source':''}" data-detail="${v.id}" aria-label="Переглянути ${v.name}"><img src="assets/${v.image.replace('.webp','-card.webp')}" alt="${v.name}" loading="lazy" decoding="async" width="1000" height="650"><span class="image-label">${v.label}</span></button><div class="product-content"><div class="product-title-row"><h3>${v.name}</h3><span class="product-brand">${v.brand}</span></div><p>${v.text}</p>${v.key?`<dl class="product-specs">${specRows(v.key)}<div class="price-row"><dt>Ціна</dt><dd>за запитом</dd></div></dl>`:''}<div class="product-actions"><a class="product-call" href="tel:+380674701595" aria-label="Обговорити купівлю ${v.name} у менеджера">Обговорити купівлю</a><a class="product-details" href="${v.id}.html" aria-label="Детальніше про ${v.name}">Про модель <span aria-hidden="true">↗</span></a></div></div></article>`).join('');
   count.textContent=overview?`Популярні моделі · ще ${vehicles.length-shown.length} — у повному каталозі`:`Знайдено: ${shown.length}`;
   empty.hidden=shown.length!==0;
@@ -48,9 +48,9 @@ function setFilter(filter, expanded=false){
   document.querySelectorAll('[data-filter]').forEach(button=>{const active=button.dataset.filter===filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
   renderVehicles();
 }
-document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>setFilter(button.dataset.filter,button.dataset.filter==='all' && showAll)));
+document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{const expand=button.dataset.filter==='all' && (showAll || activeFilter!=='all' || !!normalize(search.value));search.value='';setFilter(button.dataset.filter,expand)}));
 search.addEventListener('input',renderVehicles);
-document.querySelector('#reset-search').addEventListener('click',()=>{search.value='';setFilter('all',true);search.focus();});
+document.querySelector('#reset-search').addEventListener('click',()=>{search.value='';setFilter('all',true);search.focus({preventScroll:true});document.querySelector('#catalog').scrollIntoView({behavior:'instant'});});
 grid.addEventListener('click',event=>{
   const button=event.target.closest('[data-detail]');
   if(!button)return;

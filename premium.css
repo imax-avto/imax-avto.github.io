@@ -637,3 +637,10 @@ dialog{width:min(940px,calc(100% - 40px));max-height:calc(100dvh - 40px);padding
 
 .route-contact:has(.photo-send) .rf-messengers{display:none}
 .photo-send .msg-link{min-height:44px}
+
+#body-types,#examples,#comparison,#contacts,#faq,#map{scroll-margin-top:88px}
+#body-types h2{margin:clamp(36px,5vw,72px) 0 24px}
+#production .direction-intro{margin-bottom:0}
+#production .vehicle-comparison{margin-top:0;border-top:0;padding-top:clamp(24px,3vw,42px)}
+.compare-caption .demo-note{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+@media(max-width:700px){#body-types,#examples,#comparison,#contacts,#faq,#map{scroll-margin-top:66px}}
