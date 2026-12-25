@@ -16,7 +16,7 @@
       if (box.dataset.ready) return;
       box.dataset.ready = '1';
       box.classList.add('messengers');
-      box.innerHTML = LINKS.map(m => `<a class="msg-link msg-${m.id}" href="${m.href}" target="_blank" rel="noopener" aria-label="Написати в ${m.label}">${icon(m.id)}<span>${m.label}</span></a>`).join('');
+      box.innerHTML = LINKS.map(m => `<a class="msg-link msg-${m.id}" href="${box.dataset.messengers === "secondary" ? m.href.replace("380674701595","380930197637") : m.href}" target="_blank" rel="noopener" aria-label="Написати в ${m.label}">${icon(m.id)}<span>${m.label}</span></a>`).join('');
     });
   }
   window.renderMessengers = render;

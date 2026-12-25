@@ -57,7 +57,7 @@
       const modelValue=(f.get('model')||'').trim();
       try{
         const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({
-          'Ім’я':name,'Телефон':phone,'Модель / завдання':modelValue||'—','Коментар':(f.get('message')||'').trim()||'—','Сторінка':location.href,
+          'Ім’я':name,'Телефон':phone,'Модель / завдання':modelValue||'—','Коментар':(f.get('message')||'').trim()||'—','Сторінка':location.origin + location.pathname,
           _subject:'Запит з сайту: '+(modelValue||'консультація'),_template:'table',_captcha:'false'})});
         const data=await r.json();
         if(!r.ok || String(data?.success)!=='true')throw new Error('send');

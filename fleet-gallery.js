@@ -9,7 +9,7 @@
   let photos, index, start;
   function show(i) {
     index = (i + photos.length) % photos.length;
-    image.src = photos[index].src;
+    image.src = photos[index].dataset.full || photos[index].src;
     image.alt = photos[index].alt;
     viewer.querySelector('span').textContent = photos.length === 1 ? image.alt : (index + 1) + ' / ' + photos.length + ' · ' + image.alt;
   }
@@ -17,6 +17,7 @@
     group.querySelectorAll('button').forEach((button, i) => {
       button.onclick = () => {
         photos = group.querySelectorAll('img');
+        prev.hidden = next.hidden = false;
         show(i);
         viewer.showModal();
       };
@@ -43,4 +44,41 @@
     if (start !== null && Math.abs(dx) > 45) show(index - Math.sign(dx));
     start = null;
   };
+})();
+
+(() => {
+  const section = document.querySelector('#projects');
+  if (!section) return;
+  const grid = section.querySelector('.fleet-grid');
+  const more = section.querySelector('.fleet-more');
+  const rest = more.querySelector('.fleet-grid');
+  const cards = [...section.querySelectorAll('[data-kind]')];
+  const controls = document.createElement('div');
+  controls.className = 'project-options';
+  controls.setAttribute('role','group');
+  controls.setAttribute('aria-label','Тип кузова');
+  const status = document.createElement('span');
+  status.className = 'project-count';
+  status.setAttribute('role','status');
+  const types = {all:'Усі роботи',box:'Фургони',cold:'Рефрижератори',tent:'Тенти',platform:'Платформи',tip:'Самоскиди'};
+  for (const [key,label] of Object.entries(types)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-pressed',String(key==='all'));
+    button.onclick = () => {
+      for (const b of controls.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b===button));
+      const all = key==='all';
+      more.open = false;
+      more.hidden = !all;
+      const matches = cards.filter(c=>all || c.dataset.kind===key);
+      grid.replaceChildren(...matches.slice(0,3));
+      rest.replaceChildren(...matches.slice(3));
+      status.textContent = 'Проєктів — '+matches.length;
+    };
+    controls.append(button);
+  }
+  status.textContent = 'Проєктів — '+cards.length;
+  controls.append(status);
+  grid.before(controls);
 })();
