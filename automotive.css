@@ -1,13 +1,11 @@
 /* Light interiors, shared control geometry */
-body :is(.button,.product-actions a,.request-form button,.mobile-contact>a,.menu-toggle,.detail-related a,.work-step,.body-tabs button){border-radius:9px}
-body :is(.route-card,.product-media,.body-media,.comparison-media,.project-card img,.detail-image,.work-media){border-radius:14px;overflow:hidden}
-body .route-card{background:#f4f6f8}
+body :is(.route-card,.product-media,.body-media,.comparison-media,.project-card img,.detail-image,.work-media){overflow:hidden}
+body .route-card{background:var(--paper)}
 body .route-card>div:last-child{padding:clamp(18px,2vw,30px)}
-body :is(.project-options,.filters) button{padding:10px 15px;min-height:44px;line-height:1.35;border:0;border-radius:24px;background:#edf1f5;color:#24394e}
-body :is(.project-options,.filters) button:is([aria-pressed=true],.active){background:#102338;color:white}
+body :is(.project-options,.filters) button{padding:10px 15px;min-height:44px;line-height:1.35;border:0;background:var(--paper);color:var(--navy)}
 body :is(.project-options,.filters){gap:8px}
 body .product-actions a{padding:12px 16px;line-height:1.4}
-body .feature .button{background:white;color:#102338;border:0;padding:16px 24px;line-height:1.45}
+body .feature .button{background:white;color:var(--navy);border:0;padding:16px 24px;line-height:1.45}
 body:has(.feature) .header:not(.past-cover):not(:has(nav.open)) :is(a,strong,span){color:white}
 body:has(.feature) .header:not(.past-cover) .menu-toggle{border:none;background:transparent}
 body:has(.feature) .header:not(.past-cover):not(:has(nav.open)) .menu-toggle span{background:white}
@@ -83,8 +81,69 @@ body:has(.feature) .header:not(.past-cover):not(:has(nav.open)){background:trans
 }
 @media(min-width:701px) and (max-width:1240px){.header #main-nav{gap:clamp(10px,1.4vw,17px)}.header #main-nav a{font-size:13px}}
 
-body .compare-toolbar button,body .mobile-contact .msg-link,body .catalog-tools input,body .request-form input{border-radius:9px}
-body .product-photo,body .compare-view>div:nth-child(2),body .body-slide img{overflow:hidden;border-radius:14px}
-body .route-card>div:last-child{background:#f4f6f8}
-body .route-card .route-link{padding-block:14px 4px}
-body .header .header-inner{border-bottom-color:transparent}
+/* Shared surfaces. Full-width bands stay flush with the viewport. */
+:root {
+  --deep:#0b1927;
+  --navy:#152638;
+  --paper:#f3f5f7;
+  --line:#d7dfe6;
+  --accent:#bf2030;
+  --control:10px;
+  --panel:16px;
+}
+body :is(.contact,.vehicle-comparison,.production .body-showcase,.model-options,
+  .model-experience li,.other-model,.detail-photo,.photo-send,.detail-request,
+  .route-contact .contact-request,.route-card>div:last-child,.product-details,
+  .catalog-all-button,.map-placeholder,.product-photo,.compare-stage) {
+  background-color:var(--paper);
+}
+body .contact .contact-request,body .detail-section.detail-specs {background:white}
+body :is(.contact-request,.model-options,.other-model,.detail-photo,.photo-send,
+  .detail-request,.body-showcase,.product-photo,.route-card,.compare-stage,
+  .map-placeholder,.body-slide figure,.fleet-gallery button,.dialog-photo,
+  dialog,.fleet-view figure,.map iframe) {border-radius:var(--panel)}
+body :is(.detail-photo,.body-slide figure,.fleet-gallery button,.other-model,.map-placeholder,.dialog-photo) {overflow:hidden}
+body :is(.feature .button,.button,.product-actions a,.menu-toggle,.msg-link,
+  .mobile-contact>a,.body-tabs button,.work-step,.compare-toolbar button,
+  .body-controls button,.catalog-all-button,.project-options button,.filters button,
+  .model-experience li,.search input,.fleet-view button,.dialog-close,
+  .detail-related a,.request-form input:not(.rf-honey),.request-form textarea,
+  .request-form button,.vehicle-contact,.fleet-more summary) {border-radius:var(--control)}
+body :is(.image-label,.fleet-gallery button span,.model-preview figcaption){border-radius:6px}
+body .header #main-nav.open a {border-radius:var(--control)}
+body :is(.filters,.project-options) button {background:var(--paper);color:var(--navy)}
+body .vehicle-comparison .work-step,body .compare-toolbar button,body .production .body-tabs button {
+  background:white;color:var(--navy);border-color:var(--line);--truck-icon-bg:white;
+}
+body .production .body-tabs button :is(span,strong,svg){color:inherit}
+body .production .body-tabs button[aria-selected=true],
+body .vehicle-comparison .work-step[aria-pressed=true],
+body .compare-toolbar button[aria-pressed=true],
+body :is(.filters,.project-options) button[aria-pressed=true],
+body .product-actions .product-call {
+  background:var(--navy);border-color:var(--navy);color:white;--truck-icon-bg:var(--navy)
+}
+body .mobile-contact>a:first-child,body .request-form button[type=submit] {
+  background:var(--accent);border-color:var(--accent);color:white
+}
+@media(hover:hover) {
+  body :is(.filters,.project-options,.body-tabs,.compare-toolbar,.work-steps) button:hover,
+  body .catalog-all-button:hover,body .product-actions a:hover {
+    color:white;background:#304960;border-color:#304960;--truck-icon-bg:#304960
+  }
+  body .request-form button[type=submit]:hover {background:#a21a28}
+}
+body :is(a,button,summary):focus-visible {outline:3px solid #547fa8;outline-offset:3px}
+body .contact {border-top:1px solid var(--line)}
+body .fleet-gallery button:first-child:after,body .vehicle-zoom:after,
+body .skip-link,body .model-preview span:not(.model-pages) {border-radius:var(--control)}
+body .vehicle-comparison .work-step {box-shadow:none}
+body .vehicle-comparison .work-step[aria-pressed=true]:before {color:inherit}
+@media(min-width:901px) {
+  body .vehicle-comparison .work-steps {display:grid;gap:6px;border:0}
+  body .vehicle-comparison .work-step {padding:12px 16px;border:0}
+}
+@media(hover:hover) {
+  body .vehicle-comparison .work-step:hover:before {color:inherit}
+  body .vehicle-comparison .work-step:hover {background:#304960;color:white}
+}
