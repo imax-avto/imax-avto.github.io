@@ -15,6 +15,11 @@
   }
   document.querySelectorAll('.fleet-gallery').forEach(group => {
     group.querySelectorAll('button').forEach((button, i) => {
+      if (i === 0 && group.closest('.service-pair') && group.querySelectorAll('img').length > 1) {
+        const count = document.createElement('span');
+        count.textContent = group.querySelectorAll('img').length + ' фото';
+        button.append(count);
+      }
       button.onclick = () => {
         photos = group.querySelectorAll('img');
         prev.hidden = next.hidden = false;
@@ -22,9 +27,6 @@
         viewer.showModal();
       };
     });
-  });
-  document.querySelector('[data-show-interior]')?.addEventListener('click', () => {
-    document.querySelectorAll('#conversion .fleet-gallery button')[1].click();
   });
   const zoom = document.querySelector('.vehicle-zoom');
   if (zoom) zoom.onclick = () => {

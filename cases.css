@@ -47,16 +47,21 @@ dialog.fleet-view[open]{display:block;width:min(98vw,130dvh,1600px);max-width:no
 .fleet-gallery button:focus:not(:focus-visible),.vehicle-zoom:focus:not(:focus-visible){outline:none}
 .fleet-gallery img[src*="case-grain-"]{aspect-ratio:16/9;object-fit:contain}
 
-.service-pair{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:28px}
-.service-pair article{display:flex;flex-direction:column;align-items:start;min-width:0}
-.service-pair .fleet-gallery,.repair-link{display:block;width:100%;position:relative;margin:0}
-.service-pair .fleet-gallery button:not(:first-of-type){display:none}
-.service-pair .fleet-gallery button:first-of-type{display:block;width:100%}
-.service-pair img{width:100%;display:block;aspect-ratio:4/3;object-fit:contain;background:#eef1f3}
-.service-pair span{position:absolute;top:14px;left:14px;padding:8px 12px;background:white;color:#142536;font-size:12px;font-weight:800;z-index:1;pointer-events:none}
-.service-pair h2{font:500 clamp(26px,2.4vw,38px)/1.15 var(--head);margin:20px 0 10px}
-.service-pair p{font-size:16px;line-height:1.6;margin:0 0 14px}
-.service-pair .service-action{display:flex;align-items:center;min-height:46px;margin-top:auto;border:1px solid var(--line);padding:10px 18px;background:#f4f5f6;color:var(--navy);font:700 15px Manrope,sans-serif;cursor:pointer}
-.service-pair .service-action:hover{background:var(--navy);color:white}
-#conversion,#works{scroll-margin-top:100px}
-@media(max-width:760px){.service-pair{grid-template-columns:1fr;gap:30px;margin-top:18px}.service-pair h2{margin-top:14px}.service-pair p{font-size:15px}}
+
+#works.works{padding-top:24px;padding-bottom:0}
+#works .vehicle-comparison{margin-top:0}
+.repair-examples{padding-block:clamp(32px,5vw,72px)}
+.repair-examples h2{margin:0}
+.service-pair{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:24px}
+.service-pair article{min-width:0}
+.service-pair .fleet-gallery{display:block;margin:0}
+.service-pair .fleet-gallery button:not(:first-child){display:none}
+.service-pair .fleet-gallery button:first-child{display:block;width:100%}
+.service-pair img{aspect-ratio:4/3;object-fit:contain}
+.service-pair button span{position:absolute;bottom:10px;left:10px;padding:8px 12px;background:#142536eb;color:white;font:700 13px Manrope,sans-serif}
+.service-pair h3{font:500 clamp(25px,2.4vw,36px)/1.15 var(--head);margin:18px 0 10px}
+.service-pair p{font-size:16px;line-height:1.6;margin:0}
+#conversion,#works,#repair{scroll-margin-top:100px}
+@media(max-width:760px){.service-pair{grid-template-columns:1fr;gap:28px;margin-top:18px}.service-pair h3{margin-top:14px}.service-pair p{font-size:15px}}
+
+.fleet-view button[hidden]{display:none}
