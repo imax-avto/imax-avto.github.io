@@ -214,3 +214,38 @@ body .vehicle-comparison .work-step[aria-pressed=true]:before {color:inherit}
  .footer-channels small{margin:0}
  .site-footer .footer-columns nav a{min-height:44px}
 }
+
+/* Desktop masthead and aligned information columns */
+@media(min-width:961px){
+  body .site-footer{padding:0 0 24px}
+  .site-footer .footer-columns{
+    display:grid;grid-template-columns:1fr 1fr 1fr;
+    column-gap:6%;row-gap:0;
+  }
+  .site-footer .footer-brand{
+    grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+    padding:28px 0;border-bottom:1px solid #304152;
+  }
+  .site-footer .footer-brand .logo{display:block;width:196px}
+  .site-footer .footer-brand .logo img{width:100%;height:auto;display:block}
+  .site-footer .footer-networks{margin:0;display:flex;align-items:center;gap:24px}
+  .site-footer .footer-networks h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .site-footer .footer-columns .footer-channels{display:flex;gap:12px}
+  .site-footer .footer-columns .footer-channels>:is(a,button){gap:10px;padding-inline:18px}
+  .site-footer .footer-columns>div:not(.footer-brand){padding:34px 0 36px}
+  .site-footer .footer-columns h2{margin:0 0 16px}
+  .site-footer .footer-columns nav a,.site-footer .footer-manager>a:not(.logo){
+    display:flex;align-items:center;min-height:36px;padding:4px 0;margin:0;font-size:15px
+  }
+  .site-footer .footer-columns .footer-manager>a[href^="tel"]{font-size:18px}
+  .site-footer .footer-columns .footer-messengers{display:flex;margin:12px 0 0;gap:10px}
+  .site-footer .footer-columns .footer-messengers a{padding-inline:16px}
+  .site-footer .footer-columns>div:last-child p{line-height:1.55;margin:6px 0 12px}
+  .site-footer .footer-columns>div:last-child p:first-of-type{font-size:15px;padding-top:5px}
+  .site-footer .footer-columns .footer-visit{font-size:14px!important;color:#acbdcc;max-width:39ch}
+  .site-footer .footer-columns>div:last-child>a:not(.logo){display:inline-block;margin-right:16px;font-size:14px;color:white;font-weight:700}
+  .site-footer .footer-manager{justify-self:center}
+  .site-footer .footer-columns>div:last-child{justify-self:end;width:min(100%,340px)}
+  .site-footer .footer-columns>div:last-child>a:not(.logo){min-height:44px;line-height:34px}
+  .site-footer .footer-bottom{border-top:1px solid #304152;padding-top:22px;align-items:center}
+}
