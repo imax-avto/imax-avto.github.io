@@ -407,3 +407,13 @@
     card.addEventListener('dragstart', e => e.preventDefault());
   }
 })();
+
+// Keep a single call action while the main banner is in view.
+(() => {
+  const action = document.querySelector('.feature .button');
+  const bar = document.querySelector('.mobile-contact');
+  if (!action || !bar || !window.IntersectionObserver) return;
+  new IntersectionObserver(([entry]) => {
+    bar.classList.toggle('banner-visible', entry.intersectionRatio >= 0.5);
+  }, {rootMargin: '-65px 0px -70px', threshold: [0, 0.5]}).observe(action);
+})();
