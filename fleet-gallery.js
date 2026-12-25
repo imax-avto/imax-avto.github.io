@@ -15,7 +15,9 @@
   }
   document.querySelectorAll('.fleet-gallery').forEach(group => {
     group.querySelectorAll('button').forEach((button, i) => {
-      if (i === 0 && group.closest('.service-pair') && group.querySelectorAll('img').length > 1) {
+      if (i >= 3) button.hidden = true;
+      if (i === 0 && group.querySelectorAll('img').length > 3) {
+        button.setAttribute('aria-label', 'Відкрити галерею: ' + button.querySelector('img').alt + ', ' + group.querySelectorAll('img').length + ' фото');
         const count = document.createElement('span');
         count.textContent = group.querySelectorAll('img').length + ' фото';
         button.append(count);
@@ -65,7 +67,7 @@
   const status = document.createElement('span');
   status.className = 'project-count';
   status.setAttribute('role','status');
-  const types = {all:'Усі роботи',box:'Фургони',cold:'Рефрижератори',tent:'Тенти',platform:'Платформи',tip:'Самоскиди'};
+  const types = {all:'Усі роботи',box:'Фургони',cold:'Рефрижератори',tent:'Тенти',platform:'Платформи',tip:'Самоскиди',fuel:'Паливозаправники'};
   for (const [key,label] of Object.entries(types)) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -77,8 +79,8 @@
       more.open = false;
       more.hidden = !all;
       const matches = cards.filter(c=>all || c.dataset.kind===key);
-      grid.replaceChildren(...matches.slice(0,3));
-      rest.replaceChildren(...matches.slice(3));
+      grid.replaceChildren(...(all ? matches.slice(0,3) : matches));
+      rest.replaceChildren(...(all ? matches.slice(3) : []));
       status.textContent = 'Проєктів — '+matches.length;
     };
     controls.append(button);
