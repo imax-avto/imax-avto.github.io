@@ -365,42 +365,47 @@
       set(values[event.key]);
     });
 
-    // Preserve vertical scrolling and ordinary taps, capture horizontal swipes only.
+    // The handle owns the gesture. Elsewhere pan-y lets the browser
+    // take vertical scrolls via pointercancel, even after a diagonal start.
     let drag;
     let swiped = false;
     card.addEventListener('pointerdown', e => {
       if (!e.isPrimary || e.button !== 0) return;
       swiped = false;
       const rect = photo.getBoundingClientRect();
-      if (e.clientY < rect.top || e.clientY > rect.bottom) return;
-      if (e.target === grip) takeControl();
-      drag = {id: e.pointerId, x: e.clientX, y: e.clientY, rect, onHandle: e.target === grip};
-      if (e.pointerType === 'mouse' && drag.onHandle) grip.setPointerCapture(e.pointerId);
+      if (e.clientY < rect.top || e.clientY > rect.bottom ||
+          e.clientX < rect.left || e.clientX > rect.right) return;
+      const handle = grip.contains(e.target);
+      drag = {id: e.pointerId, x: e.clientX, rect, handle};
+      if (handle) {
+        takeControl();
+        grip.setPointerCapture(e.pointerId);
+      }
     });
-    card.addEventListener('pointermove', e => {
+    function scrub(e) {
       if (drag?.id !== e.pointerId) return;
-      const mouse = e.pointerType === 'mouse';
-      if (mouse && !(e.buttons & 1)) { drag = null; return; }
       const dx = e.clientX - drag.x;
+      const {rect, handle} = drag;
       if (!swiped) {
-        const dy = Math.abs(e.clientY - drag.y);
-        if (mouse) {
-          if (Math.abs(dx) < 2) return;
-        } else {
-          if (Math.max(Math.abs(dx), dy) < 8) return;
-          if (Math.abs(dx) < dy * 1.25) { drag = null; return; }
-        }
+        if (Math.abs(dx) < (handle ? 1 : 4)) return;
         takeControl();
         swiped = true;
-        // Keep the grab offset on the handle. A mouse can also scrub anywhere on the photo.
-        drag.start = mouse && !drag.onHandle ? (drag.x - drag.rect.left) * 100 / drag.rect.width : position;
-        card.setPointerCapture(e.pointerId);
+        if (!handle) card.setPointerCapture(e.pointerId);
       }
-      set(drag.start + dx * 100 / drag.rect.width);
-    });
+      // Clamp each movement independently so reversing at an edge is immediate.
+      set(handle ? position + dx * 100 / rect.width : (e.clientX - rect.left) * 100 / rect.width);
+      drag.x = e.clientX;
+    }
+    card.addEventListener('pointermove', scrub);
     const finish = e => { if (drag?.id === e.pointerId) drag = null; };
-    card.addEventListener('pointerup', finish);
+    card.addEventListener('pointerup', e => {
+      if (swiped) scrub(e);
+      finish(e);
+    });
     card.addEventListener('pointercancel', finish);
+    card.addEventListener('lostpointercapture', e => {
+      if (!card.hasPointerCapture(e.pointerId) && !grip.hasPointerCapture(e.pointerId)) finish(e);
+    });
     card.querySelector('.route-link').addEventListener('click', e => {
       if (swiped && e.detail) e.preventDefault();
     });

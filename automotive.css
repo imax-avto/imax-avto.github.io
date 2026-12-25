@@ -175,3 +175,10 @@ body .vehicle-comparison .work-step[aria-pressed=true]:before {color:inherit}
 }
 .frames{position:relative}
 .frame-count{position:absolute;top:12px;right:12px;background:var(--deep);color:white;padding:5px 10px;font-size:12px;border-radius:6px;pointer-events:none}
+
+.work-preview .preview-handle {
+  touch-action:none;
+  -webkit-touch-callout:none;
+  left:var(--cut);
+}
+.work-route .work-preview { -webkit-user-select:none; }
