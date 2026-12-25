@@ -23,6 +23,9 @@
       };
     });
   });
+  document.querySelector('[data-show-interior]')?.addEventListener('click', () => {
+    document.querySelectorAll('#conversion .fleet-gallery button')[1].click();
+  });
   const zoom = document.querySelector('.vehicle-zoom');
   if (zoom) zoom.onclick = () => {
     photos = zoom.querySelectorAll('img');
