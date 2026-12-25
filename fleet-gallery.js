@@ -22,7 +22,7 @@
       }
       button.onclick = () => {
         photos = group.querySelectorAll('img');
-        prev.hidden = next.hidden = false;
+        prev.hidden = next.hidden = photos.length < 2;
         show(i);
         viewer.showModal();
       };
