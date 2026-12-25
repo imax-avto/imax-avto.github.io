@@ -182,3 +182,35 @@ body .vehicle-comparison .work-step[aria-pressed=true]:before {color:inherit}
   left:var(--cut);
 }
 .work-route .work-preview { -webkit-user-select:none; }
+
+/* Footer channels */
+.site-footer .footer-columns{grid-template-columns:1.1fr .95fr 1.12fr 1.1fr;gap:clamp(24px,3vw,50px)}
+.footer-networks{margin-top:28px}
+.site-footer .footer-columns h2{margin:0 0 14px;font:500 22px/1.25 var(--head)}
+.site-footer .footer-manager>a[href^="tel"]{font-size:17px;font-weight:700;color:white;white-space:nowrap}
+.site-footer .footer-manager>a[href^="mailto"]{margin-bottom:12px}
+.site-footer .footer-columns :is(.footer-channels,.footer-messengers){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.site-footer .footer-columns .footer-channels{grid-template-columns:1fr}
+.site-footer .footer-columns :is(.footer-channels,.footer-messengers)>:is(a,button){
+ display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+ padding:9px 10px;background:#192a3c;color:white;border:1px solid #35495d;
+ border-radius:var(--control);font:700 13px/1.35 var(--body);text-decoration:none
+}
+.site-footer .footer-columns .footer-channels>:is(a,button){justify-content:flex-start;padding-inline:14px}
+.site-footer .footer-columns :is(.footer-channels,.footer-messengers) svg{width:20px;height:20px;flex:none;color:inherit}
+.site-footer .footer-columns .footer-channels button:disabled{color:#b2bfcb;background:transparent;cursor:default}
+.footer-channels small{margin-left:auto;font:500 11px var(--body)}
+.site-footer .footer-columns :is(.footer-channels,.footer-messengers)>a:hover{background:#2d4359;border-color:#71859a;text-decoration:none}
+@media(max-width:1080px){.site-footer .footer-columns{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){
+ .site-footer .footer-columns{grid-template-columns:minmax(0,1fr);gap:22px}
+ .site-footer .footer-brand{display:contents}
+ .site-footer .footer-brand .logo{order:-3}
+ .site-footer .footer-manager{order:-2}
+ .site-footer .footer-networks{order:-1;margin:0}
+ .site-footer .footer-columns h2{margin-bottom:8px}
+ .site-footer .footer-columns .footer-channels{grid-template-columns:1fr 1fr}
+ .site-footer .footer-columns .footer-channels>:is(a,button){justify-content:center;flex-wrap:wrap;padding:8px;gap:5px}
+ .footer-channels small{margin:0}
+ .site-footer .footer-columns nav a{min-height:44px}
+}
