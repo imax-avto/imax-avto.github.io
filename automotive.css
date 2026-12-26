@@ -284,3 +284,16 @@ body .vehicle-comparison .work-step[aria-pressed=true]:before {color:inherit}
 }
 body .fleet-view img{height:min(77dvh,85vw);object-fit:contain;touch-action:pan-y pinch-zoom}
 body .fleet-view footer{min-height:68px}
+
+/* Give initial focus to the dialog content, reserving rings for keyboard controls. */
+#manager-dialog-title:focus,#vehicle-dialog .vehicle-layout:focus{outline:none}
+body .contact-dialog{text-align:center;padding:36px clamp(18px,4vw,36px) 24px}
+.contact-dialog .eyebrow{display:block;margin:0 32px 14px}
+.contact-dialog .eyebrow:before{display:none}
+.contact-dialog #manager-dialog-title{font-size:clamp(26px,5vw,34px);line-height:1.2;margin:0 0 12px}
+.contact-dialog h2+p{max-width:36ch;margin:0 auto;text-wrap:balance}
+.contact-dialog .manager-number{width:fit-content;margin:22px auto;text-decoration:none;font-size:clamp(25px,7vw,36px);white-space:nowrap}
+.contact-dialog .manager-number:hover{text-decoration:underline}
+.contact-dialog .contact-close{color:var(--navy);cursor:pointer;border-radius:var(--control)}
+.contact-dialog .copy-status:empty{display:none}
+.contact-dialog .copy-manager{margin-top:8px}
