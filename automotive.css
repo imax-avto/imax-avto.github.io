@@ -26,7 +26,7 @@ body:has(.feature) .header:not(.past-cover):not(:has(nav.open)){background:trans
 .feature .wrap{padding-block:32px}
 .feature-art img{height:86%;position:absolute;top:7%;transform:none;object-position:60% center;filter:saturate(.78)}
 .feature-art:after{background:linear-gradient(180deg,#081322 7%,transparent 35%,transparent 67%,#081322 93%),linear-gradient(90deg,#071528f5,#091828bb 28%,transparent 59%)}
-.feature h1{font:500 clamp(64px,6.15vw,108px)/1.04 var(--head);margin:24px 0;letter-spacing:-.035em}
+.feature h1{font:500 clamp(54px,4.8vw,86px)/1.08 var(--head);margin:24px 0;letter-spacing:-.035em}
 .feature p{max-width:min(28vw,440px);color:#e9eef5;font-size:clamp(16px,1.35vw,23px);margin:0 0 32px;text-wrap:balance}
 .feature-end{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff46;position:absolute;bottom:0;left:5%;right:5%;height:var(--mast);font-size:14px;color:white}
 .feature-end a{display:flex;align-items:center;gap:12px;min-height:44px}
@@ -36,7 +36,7 @@ body:has(.feature) .header:not(.past-cover):not(:has(nav.open)){background:trans
  .feature{min-height:610px}
  .feature-art img{height:76%;top:12%;object-position:49% center}
  .feature-art:after{background:linear-gradient(180deg,#081322 12%,transparent 39%,transparent 64%,#081322 88%),linear-gradient(90deg,#071528f5,transparent 65%)}
- .feature h1{font-size:6.4vw}
+ .feature h1{font-size:5vw}
  .feature p{max-width:33vw}
 }
 @media(max-width:700px){
@@ -44,7 +44,7 @@ body:has(.feature) .header:not(.past-cover):not(:has(nav.open)){background:trans
  .feature{padding:var(--mast) 0 64px;min-height:0}
  .feature .wrap{padding-block:30px 20px}
  .feature small{font-size:10px}
- .feature h1{font-size:clamp(44px,12.5vw,68px);margin:16px 0}
+ .feature h1{font-size:clamp(34px,11.4vw,62px);margin:16px 0}
  .feature p{max-width:390px;font-size:15px;line-height:1.55;margin-bottom:calc(71vw + 12px)}
  .feature-art{bottom:150px;height:71vw}
  .feature-art img{height:100%;top:0;left:0;width:100%;object-position:71% center}
