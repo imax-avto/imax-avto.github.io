@@ -291,9 +291,25 @@ body .contact-dialog{text-align:center;padding:36px clamp(18px,4vw,36px) 24px}
 .contact-dialog .eyebrow{display:block;margin:0 32px 14px}
 .contact-dialog .eyebrow:before{display:none}
 .contact-dialog #manager-dialog-title{font-size:clamp(26px,5vw,34px);line-height:1.2;margin:0 0 12px}
-.contact-dialog h2+p{max-width:36ch;margin:0 auto;text-wrap:balance}
-.contact-dialog .manager-number{width:fit-content;margin:22px auto;text-decoration:none;font-size:clamp(25px,7vw,36px);white-space:nowrap}
-.contact-dialog .manager-number:hover{text-decoration:underline}
 .contact-dialog .contact-close{color:var(--navy);cursor:pointer;border-radius:var(--control)}
+.contact-dialog .call-row,.contact-dialog .messengers{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.contact-dialog .call-row{grid-template-columns:minmax(0,1fr) 100px;margin-top:24px}
+.contact-dialog .call-row .manager-number,.contact-dialog .call-row .copy-manager,.contact-dialog .msg-link{
+  display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:12px 4px;
+  background:var(--paper);color:var(--navy);border:0;border-radius:var(--control);
+  font:700 14px/1.4 var(--body);text-decoration:none;min-height:50px
+}
+.contact-dialog .call-row .manager-number,.contact-dialog .call-row .copy-manager{flex-direction:column;font-size:13px}
+.contact-dialog .call-row .manager-number{background:var(--accent);color:white;gap:3px}
+.contact-dialog .manager-number strong{font:500 clamp(22px,6.2vw,29px)/1.2 var(--head);white-space:nowrap}
 .contact-dialog .copy-status:empty{display:none}
-.contact-dialog .copy-manager{margin-top:8px}
+.contact-dialog .write-label{margin:22px 0 12px;font:700 14px/1.5 var(--body);color:var(--muted)}
+.contact-dialog .msg-link svg{height:22px;width:22px}
+@media(hover:hover){
+ .contact-dialog .call-row .manager-number:hover{background:#a21a28}
+ .contact-dialog .call-row .copy-manager:hover,.contact-dialog .msg-link:hover{background:#e4ebf1}
+}
+@media(max-width:400px){
+ .contact-dialog .call-row{grid-template-columns:1fr}
+ .contact-dialog .call-row .copy-manager{flex-direction:row;min-height:44px}
+}
