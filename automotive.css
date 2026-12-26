@@ -313,3 +313,9 @@ body .contact-dialog{text-align:center;padding:36px clamp(18px,4vw,36px) 24px}
  .contact-dialog .call-row{grid-template-columns:1fr}
  .contact-dialog .call-row .copy-manager{flex-direction:row;min-height:44px}
 }
+
+.site-footer .footer-columns>div:last-child>a.footer-map-link,
+.site-footer .footer-columns>div:last-child>a.footer-map-link+a{
+ display:flex;align-items:center;width:fit-content;min-height:44px;
+ margin:0;line-height:1.4;font-weight:700;color:white
+}
