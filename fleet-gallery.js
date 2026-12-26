@@ -2,7 +2,7 @@
   const viewer = document.createElement('dialog');
   viewer.className = 'fleet-view';
   viewer.setAttribute('aria-label', 'Фото проєкту');
-  viewer.innerHTML = '<img alt=""><footer><span aria-live="polite"></span><button aria-label="Попереднє фото"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="Наступне фото"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button><button aria-label="Закрити" autofocus><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></footer>';
+  viewer.innerHTML = '<img alt="" tabindex="-1" autofocus style="outline:none"><footer><span aria-live="polite"></span><button aria-label="Попереднє фото"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="Наступне фото"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button><button aria-label="Закрити"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></footer>';
   document.body.append(viewer);
   const image = viewer.querySelector('img');
   const [prev, next, close] = viewer.querySelectorAll('button');
